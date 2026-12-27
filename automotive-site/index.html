@@ -1,0 +1,489 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Kestrel Row Garage</title>
+<meta name="claude:search" content="A website for an independent car repair garage. Visitors slide an X-ray screen across an illustrated coupe, pick the part that is bothering them, see the likely cause and price, and build a booking. Bold poster colours that change with the car's paint. Also: auto repair shop landing page, mechanic website, service menu with prices.">
+<meta name="description" content="Independent car repair. Point at the problem, see the likely cause and the price, and book a drop-off.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@100..125,400..850&display=swap">
+<style>
+:root{color-scheme:light dark;
+  --field0:#86cdf0;--car:#ff5b1f;--on:#0b1f2e;--night:#0b1f2e;
+  --field:light-dark(var(--field0),color-mix(in oklab,var(--field0) 24%,#07121a));
+  --floor:light-dark(color-mix(in oklab,var(--field0) 80%,#0b1f2e),color-mix(in oklab,var(--field0) 12%,#050d13));
+  --far:light-dark(color-mix(in oklab,var(--field0) 72%,#fff),color-mix(in oklab,var(--field0) 33%,#07121a));
+  --mid:light-dark(color-mix(in oklab,var(--field0) 90%,#0b1f2e),color-mix(in oklab,var(--field0) 19%,#07121a));
+  --sun:light-dark(#fffbe9,color-mix(in oklab,var(--field0) 62%,#fff));
+  --bg:light-dark(#fff,#0d1a23);--ink:light-dark(#0b1f2e,#eef5f9);
+  --soft:light-dark(#40535f,#a9bac5);--line:light-dark(#0b1f2e2e,#eef5f930)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+:root[data-paint=cobalt]{--field0:#ffd23b;--car:#1d56d6;--on:#fff}
+:root[data-paint=claret]{--field0:#ffb5c6;--car:#8e1535;--on:#fff}
+:root[data-paint=pine]{--field0:#ffb482;--car:#0c5a48;--on:#fff}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:76px;scroll-behavior:smooth;-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:400 16px/1.55 Archivo,"Helvetica Neue",Arial,sans-serif;overflow-x:clip}
+h1,h2,h3,.big{font-stretch:125%;font-weight:800;letter-spacing:-.025em;line-height:1.05;margin:0;text-wrap:balance}
+h1{font-size:clamp(32px,4.6vw,52px)}h2{font-size:clamp(28px,3.6vw,44px)}h3{font-size:19px;letter-spacing:-.01em;line-height:1.2}
+p{margin:0;max-width:62ch}a{color:inherit}
+button,input,textarea{font:inherit;color:inherit}
+button{cursor:pointer;background:none;border:0;padding:0}
+:focus-visible{outline:3px solid var(--ink);outline-offset:3px}
+.wrap{max-width:1240px;margin-inline:auto}
+.band{padding:clamp(48px,7vw,96px) max(4vw,16px)}
+.btn{display:inline-flex;align-items:center;justify-content:center;min-height:48px;padding:10px 22px;border-radius:6px;background:var(--car);color:var(--on);font-weight:700;text-decoration:none;transition:transform .15s}
+.btn:hover{transform:translateY(-2px)}
+.btn.dark{background:var(--ink);color:var(--bg)}
+.pick{min-height:44px;padding:8px 16px;border-radius:6px;border:2px solid var(--line);font-weight:600;text-align:start}
+.pick:hover{border-color:var(--ink)}
+.pick[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.row{display:flex;flex-wrap:wrap;gap:8px}
+.small{font-size:14px;color:var(--soft)}
+
+header{position:sticky;top:0;z-index:9;background:var(--field);padding:10px max(4vw,16px);transition:background .5s}
+header .wrap{display:flex;align-items:center;gap:clamp(14px,2.6vw,32px)}
+.name{font-stretch:125%;font-weight:850;font-size:18px;letter-spacing:-.02em;text-decoration:none;margin-inline-end:auto;line-height:1.05}
+header nav{display:flex;gap:clamp(14px,2.4vw,30px)}
+header nav a{font-weight:600;text-decoration:none;padding:10px 0}header nav a:hover{text-decoration:underline;text-underline-offset:5px}
+#count:empty{display:none}header .btn{gap:6px;min-height:44px;padding:8px 18px}
+
+.hero{background:var(--field);overflow:hidden;transition:background .5s}
+.intro{padding:clamp(20px,3vw,40px) max(4vw,16px) 0}
+.intro .wrap{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:16px 40px;align-items:end}
+.intro p{font-size:17px;font-weight:500}
+.stage{position:relative;touch-action:pan-y;cursor:ew-resize;user-select:none;-webkit-user-select:none}
+.scene{position:absolute;inset:0;width:100%;height:100%;display:block}
+.floor{position:absolute;inset:auto 0 0;height:17.5%;background:var(--floor);transition:background .5s}
+.inner{position:relative;width:max(100%,700px);will-change:transform}
+.inner svg{display:block;width:min(100%,1320px);margin-inline:auto;height:auto;overflow:visible}
+.dot{cursor:pointer}.dot .hit{fill:transparent}
+.dot .pt{fill:#fff;stroke:#0b1f2e;stroke-width:4;transition:r .2s}
+.dot:hover .pt{r:12px}.dot.on .pt{fill:var(--glow);r:11px}
+.x{fill:#9fc3d6;stroke:#d9ecf6;stroke-width:2;opacity:.72;transition:opacity .3s}
+.x .l{fill:none}.x .k{fill:#0d2433}
+.x:not(.on){fill:#7fa8bd;stroke:#c4dde9}.x.on{opacity:1;fill:var(--glow);stroke:#fff}
+.x.on .l{stroke:var(--glow)}
+:root{--glow:#ff6a30}:root[data-paint=cobalt]{--glow:#ffd23b}:root[data-paint=claret]{--glow:#ff7d9c}:root[data-paint=pine]{--glow:#ffa468}
+.ctl{background:var(--floor);transition:background .5s;padding:4px max(4vw,16px) 18px}
+.ctl .wrap{display:flex;flex-wrap:wrap;gap:10px 40px;align-items:center;justify-content:space-between}
+.ctl label{display:flex;align-items:center;gap:14px;font-weight:600;flex:1 1 300px;max-width:520px}
+input[type=range]{flex:1;appearance:none;-webkit-appearance:none;height:44px;background:linear-gradient(var(--ink),var(--ink)) center/100% 3px no-repeat;margin:0;cursor:ew-resize}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:44px;height:26px;border-radius:5px;background:var(--ink);border:3px solid var(--floor)}
+input[type=range]::-moz-range-thumb{width:40px;height:22px;border-radius:5px;background:var(--ink);border:3px solid var(--floor)}
+.paints{display:flex;align-items:center;gap:4px;font-weight:600}
+.paints button{width:44px;height:44px;display:grid;place-items:center;border-radius:50%}
+.paints i{width:28px;height:28px;border-radius:50%;border:3px solid #fff}
+.paints [aria-pressed=true] i{box-shadow:0 0 0 3px var(--ink)}
+
+.diag{padding-top:clamp(28px,3.5vw,48px)}
+.parts{margin-bottom:28px}
+.find{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);gap:clamp(24px,4vw,64px)}
+.sym{display:grid;gap:8px;margin-top:16px}
+.sym .pick{min-height:54px;font-size:17px}
+.ans{background:var(--field);border-radius:10px;padding:clamp(20px,2.8vw,34px);display:grid;gap:18px;align-content:space-between;transition:background .5s}
+.ans .cause{font-size:clamp(19px,2vw,23px);line-height:1.35;font-weight:600}
+.urg{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;font-size:14px;font-weight:600;line-height:1.25}
+.urg span{border-top:8px solid var(--line);padding-top:7px;opacity:.62}
+.urg .on{border-color:var(--ink);opacity:1}
+.deal{display:flex;flex-wrap:wrap;gap:14px 24px;align-items:end;justify-content:space-between;border-top:2px solid var(--line);padding-top:18px}
+.deal .big{font-size:clamp(34px,4vw,46px)}
+
+.menu{background:var(--night);color:#f2f8fb;--line:#ffffff2e;--soft:#a9bfcc;--ink:#f2f8fb;--bg:#0b1f2e}
+:root[data-theme=dark] .menu{background:#050d13}
+.top{display:flex;flex-wrap:wrap;gap:20px 40px;align-items:end;justify-content:space-between;margin-bottom:28px}
+.job{display:grid;grid-template-columns:minmax(0,2.1fr) minmax(0,1.3fr) 110px 112px;gap:6px 28px;align-items:center;padding:16px 0;border-top:1px solid var(--line)}
+.job .t{font-size:14px;color:var(--soft)}
+.job .t i{display:block;height:8px;border-radius:2px;background:var(--glow);margin-bottom:6px}
+.job .big{font-size:26px;text-align:end}
+.job .pick{text-align:center}
+
+.day .wrap{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,.9fr);gap:clamp(32px,6vw,90px);align-items:center}
+.day ol{list-style:none;margin:32px 0 0;padding:0}
+.day li{display:grid;grid-template-columns:92px minmax(0,1fr);gap:20px;padding:0 0 26px;position:relative}
+.day li:not(:last-child)::before{content:"";position:absolute;left:101px;top:12px;bottom:-12px;width:3px;background:repeating-linear-gradient(var(--ink) 0 12px,transparent 12px 22px)}
+.day li>b{font-stretch:125%;font-weight:800;font-size:20px;line-height:1.3}
+.day li div{padding-inline-start:16px;position:relative}
+.day li div::before{content:"";position:absolute;left:-18px;top:6px;width:15px;height:15px;border-radius:50%;background:var(--car);border:3px solid var(--bg);z-index:1}
+.phone{background:#0b1f2e;color:#0b1f2e;border-radius:38px;padding:12px;max-width:360px;width:100%;justify-self:center;box-shadow:26px 26px 0 var(--field)}
+.scr{background:#eef4f7;border-radius:28px;padding:20px 16px 16px;display:grid;gap:10px}
+.scr h3{padding:0 4px}
+.item{background:#fff;border-radius:14px;padding:12px;display:grid;grid-template-columns:74px minmax(0,1fr);gap:12px;align-items:center;font-size:14px;line-height:1.35}
+.item svg{width:74px;height:74px;border-radius:8px;display:block}
+.item b{font-size:15px;display:block}
+.item button{grid-column:1/-1;min-height:44px;border-radius:8px;border:2px solid #0b1f2e;font-weight:700}
+.item [aria-pressed=true]{background:#0b1f2e;color:#fff}
+.sum{display:flex;justify-content:space-between;align-items:baseline;padding:6px 4px 0;font-weight:700}.sum .big{font-size:28px}
+
+.book{background:var(--field);transition:background .5s}
+form{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);gap:clamp(28px,4vw,60px);margin-top:32px}
+fieldset{border:0;margin:0 0 26px;padding:0}legend{font-weight:700;font-size:18px;padding:0;margin-bottom:10px}
+.days{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:8px}
+.days .pick,.slots .pick{text-align:center;padding:8px 4px;background:var(--bg);border-color:transparent}
+.days .pick b{display:block;font-stretch:125%;font-size:24px;line-height:1.1}
+.days .pick[aria-pressed=true],.slots .pick[aria-pressed=true]{background:var(--ink)}
+.slots{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+.f{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+.f label{font-weight:600;display:grid;gap:5px}.f .w{grid-column:1/-1}
+.f input,.f textarea{width:100%;min-height:50px;border:2px solid transparent;border-radius:6px;background:var(--bg);padding:11px 14px;font-size:16px}
+.f input:focus,.f textarea:focus{outline:0;border-color:var(--ink)}
+.slip{background:var(--bg);border-radius:10px;padding:clamp(20px,2.4vw,30px);align-self:start;display:grid;gap:14px}
+.slip ul{list-style:none;margin:0;padding:0}
+.slip li{display:grid;grid-template-columns:minmax(0,1fr) auto 44px;align-items:center;gap:8px;border-bottom:1px solid var(--line);min-height:52px}
+.slip li button{width:44px;height:44px;font-size:22px;line-height:1}
+.slip li span:only-child{grid-column:1/-1;padding-block:10px}.slip .sum{padding:0}.slip .sum .big{font-size:clamp(24px,2.6vw,34px);text-align:end}
+#msg{font-weight:600}#msg:empty{display:none}
+
+.visit{background:var(--field);transition:background .5s}
+.visit svg{display:block;width:100%;height:clamp(280px,37vw,520px)}
+.info{background:var(--night);color:#f2f8fb;--soft:#a9bfcc}
+.info .wrap{display:grid;grid-template-columns:minmax(0,1.3fr) repeat(2,minmax(0,1fr));gap:32px 48px}
+.info .band{padding-block:clamp(36px,5vw,64px)}
+.info dl{display:grid;grid-template-columns:auto minmax(0,1fr);gap:4px 20px;margin:10px 0 0}.info dd{margin:0}
+.info h3{margin-bottom:10px}.info a{display:inline-block;padding:8px 0}
+.info .foot{display:flex;border-top:1px solid #ffffff2e;margin-top:32px;padding-top:18px;flex-wrap:wrap;gap:6px 30px;justify-content:space-between}
+
+@media(max-width:820px){
+  .job{grid-template-columns:minmax(0,1fr) auto}.job .t{grid-row:2}.job .pick{grid-row:2;grid-column:2}
+  form,.info .wrap{grid-template-columns:minmax(0,1fr)}
+}
+@media(max-width:640px){
+  .intro .wrap,.find,.day .wrap{grid-template-columns:minmax(0,1fr)}
+  header nav{display:none}
+  .days{grid-template-columns:repeat(3,minmax(0,1fr))}.slots{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .phone{box-shadow:14px 14px 0 var(--field)}
+  .f{grid-template-columns:minmax(0,1fr)}
+}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}html{scroll-behavior:auto}}
+</style>
+</head>
+<body>
+<header id="top"><div class="wrap">
+  <a class="name" href="#top">Kestrel Row Garage</a>
+  <nav aria-label="Main"><a href="#prices">Prices</a><a href="#day">Your visit</a><a href="#find-us">Find us</a></nav>
+  <a class="btn dark" href="#book">Book<span id="count"></span></a>
+</div></header>
+
+<main>
+<section class="hero" aria-label="X-ray the car">
+  <div class="intro"><div class="wrap">
+    <h1>Point at the part that’s bothering you</h1>
+    <p>Slide the X-ray along the car, or tap a dot. You’ll see what it probably is, what it costs and how soon it needs doing.</p>
+  </div></div>
+  <div class="stage" id="stage">
+    <svg class="scene" viewBox="0 0 1600 560" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
+      <circle cx="1180" cy="190" r="118" fill="var(--sun)"/>
+      <path fill="var(--far)" d="M0 330C140 250 260 238 390 300C500 212 640 180 790 272C930 200 1090 214 1220 290C1350 230 1480 236 1600 292V560H0Z"/>
+      <path fill="var(--mid)" d="M0 408C180 340 330 352 470 396C640 330 830 340 980 398C1140 342 1360 336 1600 404V560H0Z"/>
+    </svg>
+    <div class="floor"></div>
+    <div class="inner" id="inner">
+    <svg id="svg" viewBox="0 20 1200 400" role="img" aria-label="Side view of a two-door coupe with a sliding X-ray screen that shows the engine, brakes and other parts inside">
+      <defs>
+        <path id="shell" d="M116 316C100 300 97 264 107 238C113 220 138 209 172 202C250 187 336 177 420 171C468 131 522 95 592 82C664 70 744 72 806 90C882 112 950 146 1012 168C1042 173 1072 175 1090 182C1098 202 1102 240 1098 268C1096 298 1088 314 1070 320H962A85 85 0 1 0 798 320L372 324A85 85 0 1 0 208 320Z"/>
+        <clipPath id="cShell"><use href="#shell"/></clipPath>
+        <path id="glass" d="M452 173C498 134 544 106 602 97C676 87 752 89 806 105C852 119 890 138 916 156C908 168 892 174 868 175Z"/>
+        <clipPath id="cGlass"><use href="#glass"/></clipPath>
+        <clipPath id="cBand"><rect id="r1" x="135" y="46" width="330" height="360" rx="16"/></clipPath>
+        <clipPath id="cOut"><rect id="r2" x="-800" y="-80" width="935" height="600"/><rect id="r3" x="465" y="-80" width="1600" height="600"/></clipPath>
+        <linearGradient id="gBody" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".5"/><stop offset=".34" stop-color="#fff" stop-opacity=".14"/><stop offset=".5" stop-color="#fff" stop-opacity="0"/><stop offset=".62" stop-color="#04121c" stop-opacity=".08"/><stop offset="1" stop-color="#04121c" stop-opacity=".5"/></linearGradient>
+        <linearGradient id="gGlass" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#16303f"/><stop offset="1" stop-color="#4b7387"/></linearGradient>
+        <linearGradient id="gRim" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fbfdfe"/><stop offset="1" stop-color="#93a5af"/></linearGradient>
+        <linearGradient id="gBeam" x1="1" y1="0" x2="0" y2="0"><stop offset="0" style="stop-color:light-dark(#fff6cf00,#fff6cfd9)"/><stop offset="1" stop-color="#fff6cf" stop-opacity="0"/></linearGradient>
+        <g id="spoke"><path d="M-9 -12L-13 -49H-4L-2 -14ZM9 -12L13 -49H4L2 -14Z"/></g>
+        <g id="wheel">
+          <circle r="72" fill="#12181c"/><circle r="66" fill="none" stroke="#323c43" stroke-width="2"/>
+          <path d="M-58 -38A69 69 0 0 1 20 -66" fill="none" stroke="#5d6b74" stroke-width="3" stroke-linecap="round"/>
+          <circle r="54" fill="url(#gRim)"/><circle r="48" fill="#1b252b"/>
+          <circle r="38" fill="#7f8f98"/><circle r="38" fill="none" stroke="#a9b7be" stroke-width="2"/>
+          <path d="M24 -32A40 40 0 0 1 38 12L26 8A27 27 0 0 0 16 -22Z" fill="var(--car)"/>
+          <g fill="url(#gRim)"><use href="#spoke"/><use href="#spoke" transform="rotate(60)"/><use href="#spoke" transform="rotate(120)"/><use href="#spoke" transform="rotate(180)"/><use href="#spoke" transform="rotate(240)"/><use href="#spoke" transform="rotate(300)"/></g>
+          <circle r="17" fill="#dfe8ec"/><circle r="8" fill="#12181c"/>
+        </g>
+        <g id="auto">
+          <path d="M130 240H1080V318H130Z" fill="#0a141a"/><circle cx="290" cy="298" r="86" fill="#0a141a"/><circle cx="880" cy="298" r="86" fill="#0a141a"/>
+          <use href="#shell" fill="var(--car)"/>
+          <g clip-path="url(#cShell)">
+            <rect x="90" y="60" width="1020" height="270" fill="url(#gBody)"/>
+            <path d="M96 262C330 236 760 232 1110 246V340H90Z" fill="#04121c" opacity=".17"/>
+            <path d="M104 236C340 208 780 204 1104 214" fill="none" stroke="#fff" stroke-opacity=".6" stroke-width="3"/>
+            <path d="M172 204C250 189 336 179 424 173" fill="none" stroke="#fff" stroke-opacity=".7" stroke-width="6"/>
+            <path d="M560 91C660 70 760 72 830 99" fill="none" stroke="#fff" stroke-opacity=".75" stroke-width="7"/>
+            <path d="M90 306H1110V340H90Z" fill="#101b22"/>
+          </g>
+          <use href="#glass" fill="url(#gGlass)"/>
+          <g clip-path="url(#cGlass)">
+            <path d="M556 180L640 80H686L602 180ZM622 180L706 80H718L634 180Z" fill="#fff" opacity=".22"/>
+            <path d="M600 178C596 150 606 128 628 126C646 126 650 142 648 178Z" fill="#0a1a24" opacity=".7"/>
+            <path d="M748 80H766L776 180H756Z" fill="#0c161c"/>
+          </g>
+          <use href="#glass" fill="none" stroke="#e8f0f3" stroke-width="4"/>
+          <g fill="none" stroke="#04121c" stroke-opacity=".5" stroke-width="2.5">
+            <path d="M470 176C458 220 462 280 482 306M766 178C776 220 772 270 750 306"/><path d="M190 201C196 214 260 200 420 186"/><path d="M968 160C980 176 1040 184 1088 186"/>
+          </g>
+          <path d="M700 208H738Q742 208 742 212T738 216H700Z" fill="#e8f0f3"/>
+          <path d="M474 176C462 156 474 148 500 150C512 152 514 166 508 176Z" fill="var(--car)"/><path d="M474 176C462 156 474 148 500 150C512 152 514 166 508 176Z" fill="#04121c" opacity=".22"/>
+          <path d="M112 226C122 214 148 208 166 208C172 220 168 240 156 246C136 250 118 246 108 242Z" fill="#fdfcf0" stroke="#0b1f2e" stroke-width="3"/><circle cx="142" cy="228" r="11" fill="#fff" stroke="#9fb1bb" stroke-width="3"/>
+          <path d="M98 272C104 268 180 266 204 268C200 278 198 286 198 290H102Z" fill="#101b22"/><path d="M106 252H150V260H104Z" fill="#ffb02e"/>
+          <path d="M1060 200H1096Q1101 222 1099 242H1064Q1054 220 1060 200Z" fill="#c9151f" stroke="#0b1f2e" stroke-width="3"/><path d="M1062 220H1100" stroke="#fff" stroke-opacity=".7" stroke-width="3"/>
+          <circle cx="930" cy="196" r="15" fill="none" stroke="#04121c" stroke-opacity=".45" stroke-width="2.5"/>
+          <use href="#wheel" x="290" y="298"/><use href="#wheel" x="880" y="298"/>
+        </g>
+      </defs>
+      <ellipse cx="600" cy="371" rx="530" ry="13" fill="#04121c" opacity=".38"/>
+      <path d="M118 222L-640 120V400L118 246Z" fill="url(#gBeam)"/>
+      <g clip-path="url(#cOut)"><use href="#auto"/></g>
+      <g clip-path="url(#cBand)">
+        <rect x="-100" y="0" width="1400" height="420" fill="#0d2433"/>
+        <path d="M-100 370H1300" stroke="#3d6076" stroke-width="2"/>
+        <use href="#shell" fill="#19394d" stroke="#8fb6ca" stroke-width="3"/>
+        <use href="#glass" fill="#0d2433" stroke="#5d8499" stroke-width="2"/>
+        <g fill="#2b5065" stroke="#5d8499" stroke-width="2">
+          <path d="M588 262C586 246 600 240 660 242L684 156C688 142 708 144 708 160L694 256Q690 270 676 270H600Q588 270 588 262Z"/><path d="M764 252C764 238 780 234 816 236L842 158C848 146 862 150 860 164L842 250Q838 262 826 262H776Q764 262 764 252Z"/>
+          <path d="M534 176L556 218" stroke-width="7"/><path d="M930 236H1040V276H950Z"/>
+        </g>
+        <g class="x" data-p="tires"><circle class="l" cx="290" cy="298" r="63" stroke-width="16"/><circle class="l" cx="880" cy="298" r="63" stroke-width="16"/></g>
+        <g class="x" data-p="exhaust"><path class="l" stroke-width="10" stroke-linejoin="round" d="M400 262C400 306 420 314 460 314H780C820 314 820 268 880 268S950 300 990 300H1096"/><rect x="560" y="300" width="84" height="26" rx="12"/><rect x="984" y="282" width="82" height="34" rx="14"/></g>
+        <g class="x" data-p="gearbox"><path d="M438 222L470 230L540 244V274L470 282H438Z"/><path d="M540 254H858V264H540Z"/><circle cx="880" cy="298" r="24"/><path class="l" d="M462 230V281M486 234V279M510 239V277"/></g>
+        <g class="x" data-p="engine"><rect x="326" y="190" width="108" height="18" rx="6"/><rect x="322" y="208" width="116" height="18"/><path d="M322 226H438V262L424 280H350L322 262Z"/><circle cx="312" cy="244" r="15"/><path class="k" d="M334 232H352V254H334ZM360 232H378V254H360ZM386 232H404V254H386ZM412 232H430V254H412Z"/><path class="l" d="M343 232V212M369 232V212M395 232V212M421 232V212"/></g>
+        <g class="x" data-p="cooling"><rect x="136" y="216" width="22" height="82" rx="4"/><path class="l" d="M136 230H158M136 243H158M136 256H158M136 269H158M136 282H158"/><path class="l" stroke-width="7" d="M158 222C190 196 280 204 326 214M158 290C220 300 260 262 322 256"/><ellipse class="l" cx="170" cy="257" rx="7" ry="30"/></g>
+        <g class="x" data-p="battery"><rect x="196" y="212" width="54" height="36" rx="4"/><path d="M204 204H214V212H204ZM232 204H242V212H232Z"/><path class="l k" d="M205 230H217M229 230H241M235 224V236"/></g>
+        <g class="x" data-p="aircon"><rect x="466" y="184" width="50" height="44" rx="8"/><circle class="k" cx="491" cy="206" r="14"/><path class="l" stroke-width="4" d="M520 190C540 184 552 196 572 188M520 206C540 200 552 212 572 204M520 222C540 216 552 228 572 220"/></g>
+        <g class="x" data-p="suspension"><path class="l" stroke-width="6" stroke-linejoin="round" d="M278 192H302L276 206L304 216L276 226L304 236L276 246L304 256L278 266H302M868 156H892L864 172L896 184L864 196L896 208L864 220L896 232L864 244L892 256"/><path d="M285 262H295V298H285ZM875 252H885V298H875Z"/></g>
+        <g class="x" data-p="brakes"><circle cx="290" cy="298" r="42"/><circle class="k" cx="290" cy="298" r="17"/><circle cx="880" cy="298" r="42"/><circle class="k" cx="880" cy="298" r="17"/><path class="k" d="M312 254A50 50 0 0 1 340 302L322 302A33 33 0 0 0 304 270ZM902 254A50 50 0 0 1 930 302L912 302A33 33 0 0 0 894 270Z"/></g>
+      </g>
+      <g id="frame"><rect x="135" y="46" width="330" height="360" rx="16" fill="none" stroke="#fff" stroke-width="7"/><path d="M453 180H477V240H453Z" fill="#fff"/><path d="M461 194V226M469 194V226" stroke="#0b1f2e" stroke-width="3"/></g>
+      <g id="dots"></g>
+    </svg></div>
+  </div>
+  <div class="ctl"><div class="wrap">
+    <label for="pos">Move the X-ray <input type="range" id="pos" min="165" max="1035" value="300"></label>
+    <div class="paints" role="group" aria-label="Car paint">Paint <span class="row" id="paints" style="gap:0"></span></div>
+  </div></div>
+</section>
+
+<section class="band diag"><div class="wrap">
+  <div class="row parts" id="parts" role="group" aria-label="Part of the car"></div>
+  <div class="find">
+    <div><h2 id="pname"></h2><div class="sym" id="sym" role="group" aria-label="What you notice"></div></div>
+    <div class="ans" id="ans" aria-live="polite"></div>
+  </div>
+</div></section>
+
+<section class="band menu" id="prices"><div class="wrap">
+  <div class="top"><div><h2>What it costs</h2><p style="margin-top:10px">Starting prices with parts and labor. Choose your size of car and the list adjusts.</p></div>
+  <div class="row" id="sizes" role="group" aria-label="Size of car"></div></div>
+  <div id="jobs"></div>
+</div></section>
+
+<section class="band day" id="day"><div class="wrap">
+  <div><h2>Nothing gets fixed until you say so</h2>
+    <ol>
+      <li><b>8:00</b><div><h3>You drop the keys</h3><p>Tell us what you heard, felt or smelled. Two minutes at the counter.</p></div></li>
+      <li><b>10:30</b><div><h3>Photos land on your phone</h3><p>Each worn part is photographed on your car, with a price beside it.</p></div></li>
+      <li><b>Your call</b><div><h3>You approve line by line</h3><p>Yes to the brakes, not today to the filter. The total moves as you choose.</p></div></li>
+      <li><b>4:00</b><div><h3>You drive it home</h3><p>The bill matches what you approved, and the old parts are there if you want to see them.</p></div></li>
+    </ol></div>
+  <div class="phone"><div class="scr"><h3>Your car, this morning</h3><div id="items" style="display:grid;gap:10px"></div><div class="sum"><span>You’ve approved</span><span class="big" id="ok"></span></div></div></div>
+</div></section>
+
+<section class="band book" id="book"><div class="wrap">
+  <h2>Book a drop-off</h2>
+  <form id="form" novalidate>
+    <div>
+      <fieldset><legend>Day</legend><div class="days" id="days"></div></fieldset>
+      <fieldset><legend>Drop-off time</legend><div class="slots" id="slots"></div></fieldset>
+      <div class="f">
+        <label for="fname">Name<input id="fname" autocomplete="name"></label>
+        <label for="fphone">Phone<input id="fphone" type="tel" autocomplete="tel"></label>
+        <label class="w" for="fcar">Car<input id="fcar" placeholder="Year, make and model"></label>
+        <label class="w" for="fnote">Anything we should know<textarea id="fnote" rows="3"></textarea></label>
+      </div>
+    </div>
+    <div class="slip"><h3>Your job sheet</h3><ul id="list"></ul><div class="sum"><span id="tl">Starting from</span><span class="big" id="total"></span></div><p class="small" id="when"></p>
+      <button class="btn" type="submit">Request this drop-off</button><p id="msg" role="status"></p></div>
+  </form>
+</div></section>
+
+<section class="visit" id="find-us" aria-label="Find us">
+  <svg viewBox="0 0 1600 520" preserveAspectRatio="xMidYMax slice" role="img" aria-label="The front of the garage, with a car in the open bay">
+    <circle cx="300" cy="150" r="80" fill="var(--sun)"/>
+    <path fill="var(--far)" d="M0 300C160 220 330 240 460 290C700 180 980 210 1180 280C1340 220 1480 230 1600 270V520H0Z"/>
+    <path fill="var(--floor)" d="M0 440H1600V520H0Z"/>
+    <path d="M320 130H1280V446H320Z" fill="#f6f1e6"/><path d="M1130 130H1280V446H1130Z" fill="#0b1f2e" opacity=".1"/>
+    <path d="M300 104H1300V136H300Z" fill="#0b1f2e"/><path d="M320 136H1280V150H320Z" fill="#0b1f2e" opacity=".18"/>
+    <path d="M320 398H1280V446H320Z" fill="var(--car)"/>
+    <path d="M440 40H1010V112H440Z" fill="var(--car)"/><path d="M440 100H1010V112H440Z" fill="#04121c" opacity=".25"/>
+    <text x="725" y="86" text-anchor="middle" fill="var(--on)" style="font:850 40px Archivo,Arial;font-stretch:125%;letter-spacing:-.02em">Kestrel Row Garage</text>
+    <path d="M370 190H830V446H370Z" fill="#12303f"/><path d="M370 190H830V214H370Z" fill="#dfe6e8"/><path d="M370 198H830M370 206H830" stroke="#9fb0b8" stroke-width="2"/>
+    <path d="M430 214H500L560 446H390ZM690 214H760L810 446H640Z" fill="#ffe9a8" opacity=".16"/><path d="M425 214H505V221H425ZM685 214H765V221H685Z" fill="#fff3c4"/>
+    <path d="M390 250H470V256H390ZM390 290H470V296H390Z" fill="#6d8c9b"/><path d="M398 226H412V250H398ZM420 232H436V250H420ZM446 228H458V250H446ZM400 268H424V290H400ZM434 272H462V290H434Z" fill="var(--field0)"/>
+    <use href="#auto" transform="translate(405 292) scale(.4)"/>
+    <path d="M870 190H1100V446H870Z" fill="#dfe6e8"/><path d="M870 222H1100M870 254H1100M870 286H1100M870 318H1100M870 350H1100M870 382H1100M870 414H1100" stroke="#9fb0b8" stroke-width="3"/><path d="M870 190H1100V204H870Z" fill="#0b1f2e" opacity=".25"/><path d="M900 262H976V312H900ZM994 262H1070V312H994Z" fill="#274b5e"/>
+    <path d="M1150 220H1240V446H1150Z" fill="#0b1f2e"/><path d="M1160 230H1230V360H1160Z" fill="#ffe9a8"/><path d="M1168 372H1180V384H1168Z" fill="#fff"/>
+    <g fill="#12181c"><ellipse cx="1360" cy="430" rx="52" ry="17"/><ellipse cx="1360" cy="406" rx="52" ry="17"/><ellipse cx="1360" cy="382" rx="52" ry="17"/></g><ellipse cx="1360" cy="380" rx="27" ry="8" fill="#5d6b74"/>
+  </svg>
+  <div class="info"><div class="band"><div class="wrap">
+    <div><h2>Come by</h2><p style="margin-top:14px;font-size:18px">14 Kestrel Row, behind the old fire station.<br>Park in front of either door.</p><p style="margin-top:14px;font-weight:700" id="open"></p></div>
+    <div><h3>Hours</h3><dl><dt>Mon to Fri</dt><dd>7:30 to 6:00</dd><dt>Saturday</dt><dd>8:00 to 2:00</dd><dt>Sunday</dt><dd>Closed</dd></dl></div>
+    <div><h3>Talk to us</h3><a href="tel:+15550142277">(555) 014-2277</a><br><a href="mailto:hello@kestrelrow.example">hello@kestrelrow.example</a></div>
+  </div><div class="wrap foot small"><span>Sample site: the garage, prices and contact details are placeholders.</span><a href="#top" style="padding:0">Back to the car</a></div></div></div>
+</section>
+</main>
+
+<script>
+{
+// ---- Edit these for the real business ----
+const ENDPOINT = ''; // address that receives bookings as JSON (Formspree, your server). Empty = preview mode.
+const SIZES = ['Compact','Midsize','SUV or truck'];
+const JOBS = { // name, what's included, hours, price for each size
+  diag:['Diagnostic scan','Full computer read and a road test',1,[120,120,120]],
+  oil:['Oil and filter','Synthetic oil, filter, fluid top-up',.75,[75,90,115]],
+  annual:['Annual service','Oil, filters, plugs check, 40-point look-over',3,[290,340,410]],
+  brakes:['Front pads and rotors','Both front wheels, with new hardware',2,[340,390,470]],
+  battery:['New battery','Charging test, fitting, old one recycled',.5,[190,220,260]],
+  cool:['Cooling system repair','Pressure test, hose or cap, fresh coolant',2,[180,210,260]],
+  susp:['Front struts, pair','Both sides, mounts and an alignment',4,[620,720,880]],
+  tires:['Four tires','Fitted, balanced and aligned',1.5,[480,620,880]],
+  exh:['Exhaust section','Replace the leaking section and gaskets',2,[240,280,340]],
+  gear:['Transmission fluid service','Drain, filter where fitted, refill',1.5,[210,240,290]],
+  ac:['Air conditioning service','Leak check and recharge',1,[180,180,210]]
+};
+const URG = ['Next service is fine','Book it this week','Stop driving it'];
+const PARTS = { // label, position on the car, dot height, symptoms: [what you notice, likely cause, urgency 0-2, job]
+  brakes:['Brakes',300,298,[['It squeals when I slow down','Most likely thin brake pads. The squeal is a small metal tab telling you they’re nearly done.',1,'brakes'],['It grinds, metal on metal','The pads are probably gone and the rotors are being cut. Stopping distance is already longer.',2,'brakes'],['The wheel shakes when I brake','Usually uneven front rotors. New rotors and pads together cure it.',1,'brakes']]],
+  engine:['Engine',382,240,[['The check engine light is on','Could be a loose fuel cap or a failing sensor. A scan tells us which before anyone buys parts.',1,'diag'],['The light is flashing','An engine misfire that can ruin the catalytic converter. Pull over and call us.',2,'diag'],['It’s due for an oil change','Old oil thins and stops protecting. Quick job, done while you wait.',0,'oil']]],
+  battery:['Battery',223,230,[['It clicks but won’t start','Usually a flat or worn-out battery. We test the charging system first, in case that’s the real cause.',1,'battery'],['It starts slowly in the cold','A battery near the end of its life. Most last three to five years.',0,'battery']]],
+  cooling:['Cooling',165,257,[['The temperature gauge climbs','Low coolant, a stuck thermostat or a tired fan. Keep driving and it can warp the engine.',2,'cool'],['There’s a sweet smell or a puddle','Coolant escaping, most often from a hose or the radiator cap.',1,'cool']]],
+  suspension:['Suspension',290,224,[['It clunks over bumps','Often a worn strut mount or link. We’ll find which side with the car on the lift.',1,'susp'],['It keeps bouncing after a bump','The struts have lost their damping, so the tires spend less time gripping.',1,'susp']]],
+  tires:['Tires',880,352,[['The tread looks low','Below 2/32 of an inch is worn out, and wet grip fades well before that.',1,'tires'],['One edge is wearing faster','The alignment is off. New tires will wear the same way unless it’s corrected, so we do both.',0,'tires'],['There’s a bulge in the side','The inside of the tire is broken and it can burst. Fit the spare.',2,'tires']]],
+  gearbox:['Transmission',490,254,[['It hesitates before it shifts','Often old or low fluid. We check that first because it’s the cheapest fix.',1,'gear'],['It slips out of gear','Something inside is worn. Don’t risk it in traffic: we’ll scan it and give you options.',2,'diag']]],
+  aircon:['Air con',505,206,[['It blows warm','Low refrigerant, which means a small leak somewhere. We find the leak before refilling.',0,'ac'],['It smells musty','Damp on the cooling coil or a clogged cabin filter.',0,'ac']]],
+  exhaust:['Exhaust',1010,300,[['It’s suddenly louder','A hole or a loose joint ahead of the muffler.',1,'exh'],['I can smell fumes inside','Exhaust gas in the cabin can carry carbon monoxide. Open the windows, stop and call us.',2,'exh']]]
+};
+const PAINTS = {tangerine:'#ff5b1f',cobalt:'#1d56d6',claret:'#8e1535',pine:'#0c5a48'};
+const ITEMS = [
+  ['Front brake pads','2 mm left of 11 mm',390,'<path d="M0 0H74V74H0Z" fill="#40535f"/><circle cx="30" cy="42" r="34" fill="#aebbc2"/><circle cx="30" cy="42" r="13" fill="#5d6b74"/><path d="M42 8L68 22L60 58L40 44Z" fill="#ff5b1f"/><path d="M38 12L43 9L41 44L36 42Z" fill="#12181c"/>'],
+  ['Engine air filter','Clogged with leaves and dust',45,'<path d="M0 0H74V74H0Z" fill="#ffd23b"/><path d="M8 16H66V60H8Z" fill="#12181c"/><path d="M13 21H61V55H13Z" fill="#a08c68"/><path d="M19 21V55M25 21V55M31 21V55M37 21V55M43 21V55M49 21V55M55 21V55" stroke="#5e4f36" stroke-width="2.5"/><path d="M26 46C28 32 42 30 48 32C46 44 38 50 26 46Z" fill="#7a4a1c"/>'],
+];
+const SLOTS = ['8:00','10:00','1:00','3:00'];
+
+const $ = i => document.getElementById(i), root = document.documentElement;
+const money = n => '$' + n.toLocaleString('en-US');
+const hrs = h => h < 1 ? h*60 + ' min' : h + (h === 1 ? ' hour' : ' hours');
+const FIELDS = ['fname','fphone','fcar','fnote'];
+let S = {part:'brakes', sym:0, size:1, paint:'tangerine', jobs:[], day:0, slot:0, ok:[0], f:{}}, pos = 300, raf = 0;
+
+const days = [];
+for (let d = new Date(), i = 0; days.length < 6; i++) {
+  const x = new Date(d.getFullYear(), d.getMonth(), d.getDate() + 1 + i);
+  if (x.getDay()) days.push(x);
+}
+// Saturdays close at 2:00, so only morning and 1:00 drop-offs
+const slotsFor = d => d.getDay() === 6 ? SLOTS.slice(0,3) : SLOTS;
+const pick = (attr, on, html) => `<button type="button" class="pick" ${attr} aria-pressed="${!!on}">${html}</button>`;
+
+function move(x) {
+  pos = Math.max(165, Math.min(1035, x));
+  const l = pos - 165;
+  $('r1').setAttribute('x', l);
+  $('r2').setAttribute('width', l + 800);
+  $('r3').setAttribute('x', l + 330);
+  $('frame').setAttribute('transform', `translate(${l - 135} 0)`);
+  $('pos').value = pos;
+  const c = $('stage').clientWidth, w = $('inner').offsetWidth;
+  $('inner').style.transform = `translateX(${-Math.max(0, Math.min(w - c, pos/1200*w - c/2))}px)`;
+}
+function glide(to) {
+  cancelAnimationFrame(raf);
+  to = Math.max(165, Math.min(1035, to));
+  if (matchMedia('(prefers-reduced-motion:reduce)').matches) return move(to);
+  const from = pos, t0 = performance.now();
+  const step = t => { const k = Math.min(1, Math.max(0, (t - t0)/650)), e = 1 - (1-k)**3; move(from + (to-from)*e); if (k < 1) raf = requestAnimationFrame(step); };
+  raf = requestAnimationFrame(step);
+}
+function draw() {
+  root.dataset.paint = S.paint;
+  const [label,,,syms] = PARTS[S.part], [, cause, urg, job] = syms[S.sym], J = JOBS[job], added = S.jobs.includes(job);
+  $('parts').innerHTML = Object.entries(PARTS).map(([k,p]) => pick(`data-part="${k}"`, k === S.part, p[0])).join('');
+  $('dots').innerHTML = Object.entries(PARTS).map(([k,p]) => `<g class="dot${k === S.part ? ' on' : ''}" data-part="${k}" transform="translate(${k === 'brakes' ? 290 : p[1]} ${p[2]})"><title>${p[0]}</title><circle class="hit" r="24"/><circle class="pt" r="8"/></g>`).join('');
+  document.querySelectorAll('.x').forEach(e => e.classList.toggle('on', e.dataset.p === S.part));
+  $('pname').textContent = label;
+  $('sym').innerHTML = syms.map((s,i) => pick(`data-sym="${i}"`, i === S.sym, s[0])).join('');
+  $('ans').innerHTML = `<p class="cause">${cause}</p><div class="urg">${URG.map((u,i) => `<span class="${i === urg ? 'on' : ''}">${u}</span>`).join('')}</div>
+    <div class="deal"><div><h3>${J[0]}</h3><div class="big">from ${money(J[3][S.size])}</div><span>${SIZES[S.size]}, about ${hrs(J[2])}</span></div>
+    <button type="button" class="btn dark" data-job="${job}">${added ? 'On your job sheet' : 'Add to job sheet'}</button></div>`;
+  $('paints').innerHTML = Object.entries(PAINTS).map(([k,c]) => `<button type="button" data-paint="${k}" aria-pressed="${k === S.paint}" aria-label="${k}"><i style="background:${c}"></i></button>`).join('');
+  $('sizes').innerHTML = SIZES.map((s,i) => pick(`data-size="${i}"`, i === S.size, s)).join('');
+  $('jobs').innerHTML = Object.entries(JOBS).map(([k,j]) => `<div class="job"><div><h3>${j[0]}</h3><span class="small">${j[1]}</span></div><div class="t"><i style="width:${j[2]/4*100}%"></i>${hrs(j[2])}</div><div class="big">${money(j[3][S.size])}</div>${pick(`data-job="${k}" aria-label="${j[0]}"`, S.jobs.includes(k), S.jobs.includes(k) ? 'Added' : 'Add')}</div>`).join('');
+  $('items').innerHTML = ITEMS.map((t,i) => `<div class="item"><svg viewBox="0 0 74 74" aria-hidden="true">${t[3]}</svg><div><b>${t[0]}</b>${t[1]}<b>${money(t[2])}</b></div><button type="button" data-ok="${i}" aria-pressed="${S.ok.includes(i)}">${S.ok.includes(i) ? 'Approved' : 'Approve'}</button></div>`).join('');
+  $('ok').textContent = money(S.ok.reduce((a,i) => a + ITEMS[i][2], 0));
+  const sl = slotsFor(days[S.day]); if (S.slot >= sl.length) S.slot = 0;
+  $('days').innerHTML = days.map((d,i) => pick(`data-day="${i}"`, i === S.day, `${d.toLocaleDateString('en-US',{weekday:'short'})}<b>${d.getDate()}</b>${d.toLocaleDateString('en-US',{month:'short'})}`)).join('');
+  $('slots').innerHTML = sl.map((s,i) => pick(`data-slot="${i}"`, i === S.slot, s)).join('');
+  $('list').innerHTML = S.jobs.map(k => `<li><span>${JOBS[k][0]}</span><b>${money(JOBS[k][3][S.size])}</b><button type="button" data-job="${k}" aria-label="Remove ${JOBS[k][0]}">×</button></li>`).join('') || '<li><span>Nothing yet. Add a job above, or just tell us what’s wrong.</span></li>';
+  $('tl').textContent = S.jobs.length ? 'Starting from' : 'Price';
+  $('total').textContent = !S.jobs.length ? 'We’ll quote it' : money(S.jobs.reduce((a,k) => a + JOBS[k][3][S.size], 0));
+  $('when').textContent = `${SIZES[S.size]}. Drop off ${dayText()} at ${sl[S.slot]}.`;
+  $('count').textContent = S.jobs.length ? `(${S.jobs.length})` : '';
+}
+const dayText = () => days[S.day].toLocaleDateString('en-US',{weekday:'long',month:'long',day:'numeric'});
+const flip = (a, v) => a.includes(v) ? a.filter(x => x !== v) : [...a, v];
+
+document.addEventListener('click', e => {
+  const b = e.target.closest('[data-part],[data-sym],[data-size],[data-job],[data-paint]:not(html),[data-ok],[data-day],[data-slot]');
+  if (!b || b === root) return;
+  const [[k, v]] = Object.entries(b.dataset), n = +v, box = b.closest('[id]'), i = [...box.querySelectorAll('button')].indexOf(b);
+  if (k === 'part') { S.part = v; S.sym = 0; glide(PARTS[v][1]); }
+  else if (k === 'job') S.jobs = flip(S.jobs, v);
+  else if (k === 'ok') S.ok = flip(S.ok, n);
+  else S[k] = k === 'paint' ? v : n;
+  if (k !== 'paint') $('msg').textContent = '';
+  draw();
+  if (i >= 0) box.querySelectorAll('button')[i]?.focus({preventScroll:true}); // redraw keeps keyboard focus
+});
+
+// Drag the screen
+let drag = null;
+const st = $('stage');
+st.addEventListener('pointerdown', e => { if (!e.target.closest('.dot')) { cancelAnimationFrame(raf); drag = [e.clientX, pos]; st.setPointerCapture(e.pointerId); } });
+st.addEventListener('pointermove', e => { if (drag) move(drag[1] + (e.clientX - drag[0]) * 1200 / $('svg').getBoundingClientRect().width); });
+for (const x of ['pointerup','pointercancel']) st.addEventListener(x, () => drag = null);
+$('pos').addEventListener('input', e => { cancelAnimationFrame(raf); move(+e.target.value); });
+addEventListener('resize', () => move(pos));
+for (const i of FIELDS) $(i).addEventListener('input', e => S.f[i] = e.target.value);
+
+$('form').addEventListener('submit', async e => {
+  e.preventDefault();
+  const m = $('msg'), miss = ['fname','fphone'].find(i => !$(i).value.trim());
+  if (miss) { m.textContent = miss === 'fname' ? 'Add your name so we know who’s coming.' : 'Add a phone number so we can confirm.'; return $(miss).focus(); }
+  if (!ENDPOINT) { m.textContent = `Preview only, nothing was sent. On the live site this requests ${dayText()} at ${slotsFor(days[S.day])[S.slot]}.`; return; }
+  m.textContent = 'Sending…';
+  try {
+    const r = await fetch(ENDPOINT, {method:'POST', headers:{'Content-Type':'application/json',Accept:'application/json'}, body:JSON.stringify({
+      name:$('fname').value, phone:$('fphone').value, car:$('fcar').value, note:$('fnote').value, size:SIZES[S.size],
+      jobs:S.jobs.map(k => JOBS[k][0]), day:days[S.day].toDateString(), time:slotsFor(days[S.day])[S.slot]})});
+    if (!r.ok) throw 0;
+    e.target.reset(); S.f = {}; S.jobs = []; draw();
+    m.textContent = 'Request sent. We’ll call to confirm the time.';
+  } catch { m.textContent = 'That didn’t send. Please call (555) 014-2277 and we’ll book you in.'; }
+});
+
+function openNow() {
+  const d = new Date(), w = d.getDay(), t = d.getHours() + d.getMinutes()/60, [a, b] = w === 0 ? [0,0] : w === 6 ? [8,14] : [7.5,18];
+  $('open').textContent = t >= a && t < b ? `Open now, until ${b - 12}:00` : 'Closed right now. Book online any time.';
+}
+function start(d) {
+  if (d && d.part) S = {...S, ...d};
+  for (const i of FIELDS) $(i).value = S.f[i] || '';
+  draw(); move(PARTS[S.part][1]); openNow();
+}
+const hot = window.claude?.hot;
+hot?.snapshot?.(() => S);
+if (hot?.ready) hot.ready(start); else start(hot?.data);
+}
+</script>
+</body>
+</html>
