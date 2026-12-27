@@ -1,0 +1,158 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Plummet energy drink</title>
+<meta name="claude:search" content="An interactive concept website for Plummet, a made-up energy drink. It opens on a giant turntable of ice at the edge of space: scroll or drag to turn it, tap a can to zoom in, spin it and crack it open. Push one off and scrolling becomes a 30,000 metre freefall, with a caffeine curve, a drop race, a playable wingsuit canyon game and a parachute reaction test. Teal space, peach cloud, terracotta desert.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anybody:wdth,wght@50..150,400..900&family=Hanken+Grotesk:wght@400..800&display=swap">
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<a class="skip" href="#table">Skip to the drinks</a>
+
+<header id="bar">
+  <a class="brand" href="#top" aria-label="Plummet, back to the top">
+    <svg viewBox="0 0 20 34" aria-hidden="true"><path d="M9 0h2v11H9z"/><path d="M4 11h12l2 6c0 5-5 9-8 17C7 26 2 22 2 17z"/></svg>
+    <span>Plummet</span>
+  </a>
+  <nav id="nav" aria-label="Sections">
+    <a href="#table">Cans</a><a href="#inside">Caffeine</a><a href="#race">Drop race</a><a href="#fly">Fly</a><a href="#pull">Pull</a>
+  </nav>
+  <output id="altpill" aria-hidden="true">30,000 m</output>
+  <button id="sound" type="button" aria-pressed="true">Sound on</button>
+  <button id="menu" type="button" aria-expanded="false" aria-controls="nav">Menu</button>
+</header>
+
+<aside id="alti" aria-hidden="true">
+  <div class="tape"><div id="ticks"></div></div>
+  <div class="read"><b id="alt">30,000</b><span>metres up</span></div>
+  <dl><dt>Air temp</dt><dd id="temp">-47°C</dd><dt>Air left</dt><dd id="air">1%</dd></dl>
+</aside>
+
+<div id="sky" aria-hidden="true"></div>
+<div id="dawn" aria-hidden="true"></div>
+
+<main id="top">
+  <div id="back">
+    <div id="earth" aria-hidden="true"></div>
+    <h1 id="word" aria-label="Plummet"></h1>
+  </div>
+  <canvas id="gl" aria-hidden="true"></canvas>
+  <button id="can" type="button" aria-label="Crack the can open. Drag sideways to spin it."></button>
+
+  <section id="table" data-alt="30000">
+    <div class="stage" id="stage">
+      <div id="wheel" aria-hidden="true"></div>
+      <div class="menu" id="t-menu">
+        <p>Six energy drinks, on ice at 30,000 metres. Pick one and push it off.</p>
+        <h2 id="t-name" aria-live="polite"></h2>
+        <p class="taste" id="t-taste"></p>
+        <div class="row"><button class="go" id="t-look" type="button">Look closer</button><button class="ghost" id="t-drop" type="button">Push it off</button></div>
+        <div class="dots" id="dots" role="group" aria-label="Turn the ice to a can"></div>
+        <p class="small">Scroll or drag the ice to turn it. Tap a can to pick it up.</p>
+      </div>
+      <div class="detail" id="t-detail" hidden>
+        <button class="back" id="t-back" type="button"><svg viewBox="0 0 20 16" aria-hidden="true"><path d="M8 1 1 8l7 7M1 8h18" fill="none" stroke="currentColor" stroke-width="2.5"/></svg>Back to the ice</button>
+        <div id="spec"></div>
+        <div class="row"><button class="go" id="t-crack" type="button">Crack it open</button><button class="ghost" id="t-drop2" type="button">Push it off</button></div>
+        <p class="small">Drag the can to spin it.</p>
+      </div>
+      <div id="zoomslot"></div>
+    </div>
+  </section>
+
+  <section id="hero" data-alt="29900">
+    <div class="slot" data-rz="-.32" data-rx=".34" data-ry="-1.75"></div>
+    <div class="intro">
+      <p class="lead">And it’s gone. The energy drink that takes gravity’s side, with 30,000 metres to go.</p>
+      <div class="row"><button class="go" id="crack" type="button">Crack it open</button><a class="ghost" href="#fly">Go straight to the game</a></div>
+    </div>
+  </section>
+
+  <section id="inside" data-alt="14000">
+    <div class="slot" data-rz="-.42" data-rx=".4" data-ry="-1.4"></div>
+    <div class="sheet">
+      <h2>What goes up at three is still up at eleven</h2>
+      <p>One can holds 80 mg of caffeine, about a cup of coffee. Half of it is still in you five hours later. Move the sliders and see when you land.</p>
+      <div class="chart"><svg id="curve" role="img" aria-label="Caffeine left in your body over time"></svg></div>
+      <p id="verdict" aria-live="polite"></p>
+      <div class="knobs">
+        <label for="when">First can <output id="when-o"></output><input id="when" type="range" min="6" max="22" step=".5" value="15"></label>
+        <label for="many">Cans, an hour apart <output id="many-o"></output><input id="many" type="range" min="1" max="5" step="1" value="1"></label>
+        <label for="bed">Bedtime <output id="bed-o"></output><input id="bed" type="range" min="20" max="27" step=".5" value="23"></label>
+      </div>
+      <p class="small">Uses a typical five-hour half-life; yours can be anywhere from about two to ten. European food safety advice is no more than 400 mg a day for healthy adults, which is five cans. Not for children or in pregnancy.</p>
+    </div>
+  </section>
+
+  <section id="cloud" data-alt="6500"><p>Hold on. Cloud.</p></section>
+
+  <section id="race" data-alt="4500">
+    <div class="slot away" data-rz="1.2" data-rx="0" data-ry="3"></div>
+    <div class="head">
+      <div><h2>Six things fall 1,000 metres. Pick the winner.</h2>
+      <p>All let go at the same moment, from a standstill, played at five times real speed.</p></div>
+      <button class="go" id="drop" type="button">Drop them</button>
+    </div>
+    <div id="bets" role="radiogroup" aria-label="Your pick"></div>
+    <div id="lanes"></div>
+    <p id="won" aria-live="polite">Choose one, then drop them.</p>
+    <p class="small">Calculated from about how fast each one falls at full speed in sea-level air. The can’s figure is our estimate for a full one, tumbling.</p>
+  </section>
+
+  <section id="fly" data-alt="2600">
+    <div class="slot away" data-rz="2" data-rx="0" data-ry="5"></div>
+    <div class="cockpit" id="cockpit">
+      <canvas id="flight" tabindex="-1" aria-label="Wingsuit game"></canvas>
+      <div class="hud" id="fhud" hidden>
+        <div><b id="f-score">0</b><span>points</span></div>
+        <div><b id="f-dist">0 m</b><span>flown</span></div>
+        <div><b id="f-speed">0</b><span>km/h</span></div>
+        <button id="f-quit" type="button">Quit</button>
+      </div>
+      <p id="f-near" aria-hidden="true">Close!</p>
+      <div class="card" id="f-card">
+        <h2 id="f-title">Thread the canyon</h2>
+        <p id="f-text">You have a wingsuit and no engine. Skim the rock for points, grab cans for speed, don’t touch anything.</p>
+        <button class="go" id="f-go" type="button">Jump</button>
+        <p class="small" id="f-help">Steer with the mouse, arrow keys or a finger. Escape quits.</p>
+      </div>
+    </div>
+  </section>
+
+  <section id="pull" data-alt="1200">
+    <div class="say">
+      <h2>How long would you take to pull?</h2>
+      <p>Arm the chute and wait. When the disc says pull, hit it. At 195 km/h every tenth of a second costs you more than five metres.</p>
+      <button id="ripcord" type="button"><span>Arm</span></button>
+      <p id="time" aria-live="polite">Click, tap or press space.</p>
+    </div>
+    <div class="slot chute" data-rz=".06" data-rx=".1" data-ry="-1.4"></div>
+  </section>
+
+  <section id="ground" data-alt="0">
+    <div class="end">
+      <h2>You’re down</h2>
+      <p id="fell">That was 30,000 metres.</p>
+      <button class="go" id="again" type="button">Take me back up</button>
+    </div>
+    <div class="slot chute land" data-rz="0" data-rx=".06" data-ry="-1.57"></div>
+    <footer>
+      <p>Plummet is a made-up drink and this is a design concept. Nothing here is for sale, and the recipes are samples.</p>
+      <nav aria-label="Footer"><a href="#table">Cans</a><a href="#inside">Caffeine</a><a href="#race">Drop race</a><a href="#fly">Fly</a><a href="#pull">Pull</a></nav>
+    </footer>
+  </section>
+
+  <svg id="desert" viewBox="0 0 1600 900" preserveAspectRatio="xMidYMax slice" aria-hidden="true"></svg>
+</main>
+
+<script src="https://cdn.jsdelivr.net/npm/three@0.149.0/build/three.min.js"></script>
+<script src="js/data.js"></script>
+<script src="js/world.js"></script>
+<script src="js/game.js"></script>
+<script src="js/main.js"></script>
+</body>
+</html>
