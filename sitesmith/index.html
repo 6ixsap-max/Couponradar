@@ -1,0 +1,467 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Sitesmith website builder</title>
+<meta name="claude:search" content="Sitesmith is an AI website builder. You describe a company, add photos and contact details, and Claude designs and codes a complete one-page website you can preview, revise in plain words, copy or download. It has a skills library you can switch on, edit and add to. White, black and red, like a Swiss timetable.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@75..125,400..900&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#0e0e0e);--ink:light-dark(#000,#f4f4f4);--mute:light-dark(#5c5c5c,#a8a8a8);--line:light-dark(#d4d4d4,#383838);--field:light-dark(#f1f1f1,#1c1c1c);--red:#e4002b;--redtext:light-dark(#c90026,#ff5c76)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Archivo,"Helvetica Neue",Arial,sans-serif;overflow-x:clip;display:flex;flex-direction:column}
+h1,h2,h3{font-weight:800;font-stretch:112%;line-height:1.08;margin:0;letter-spacing:-.01em}
+p{margin:0}
+button,input,textarea{font:inherit;color:inherit}
+button{cursor:pointer;min-height:44px;border:0;background:var(--field);padding:0 16px;font-weight:600;border-radius:0}
+button:hover{background:var(--line)}
+button:disabled{opacity:.45;cursor:default}
+button.go{background:var(--red);color:#fff;font-weight:800;font-stretch:112%}
+button.go:hover{background:#b90023}
+button.bare{background:none;padding:0 8px;text-decoration:underline;text-underline-offset:3px}
+button.warn{background:var(--red);color:#fff}
+:focus-visible{outline:3px solid var(--red);outline-offset:2px}
+input:not([type=checkbox]):not([type=file]),textarea{width:100%;background:var(--field);border:0;border-bottom:2px solid var(--ink);padding:10px 12px;min-height:44px;border-radius:0}
+textarea{resize:vertical;line-height:1.45;display:block}
+::placeholder{color:var(--mute);opacity:1}
+label{font-weight:600;display:block}
+label small,.note{font-weight:400;color:var(--mute);font-size:14px}
+input[type=checkbox]{width:22px;height:22px;accent-color:var(--red);margin:0;flex:none}
+.file{position:relative;display:inline-flex;align-items:center;min-height:44px;padding:0 16px;background:var(--field);cursor:pointer;font-weight:600}
+.file input{position:absolute;inset:0;opacity:0;cursor:pointer;width:100%}
+.file:focus-within{outline:3px solid var(--red);outline-offset:2px}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+
+header{display:flex;align-items:center;gap:4px 20px;flex-wrap:wrap;border-top:8px solid var(--ink);padding:8px 20px;flex:none}
+header h1{font-size:22px;margin-right:auto}
+nav{display:flex}
+nav a{color:inherit;text-decoration:none;font-weight:600;min-height:44px;display:flex;align-items:center;padding:0 12px;border-bottom:4px solid transparent}
+nav a[aria-current]{border-color:var(--red)}
+#notice{background:var(--red);color:#fff;padding:10px 20px;font-weight:600;display:flex;gap:12px;align-items:center;justify-content:space-between}
+#notice button{flex:none;background:#fff;color:#000}
+main{flex:1;min-height:0}
+
+#build{display:grid;grid-template-columns:minmax(340px,410px) minmax(0,1fr);height:100%;border-top:1px solid var(--line)}
+#panel{overflow-y:auto;padding:24px 20px 40px}
+#panel h2{font-size:32px;margin-bottom:6px}
+form{display:grid;gap:18px;margin-top:20px}
+form label>input,form label>textarea{margin-top:6px;font-weight:400}
+summary{cursor:pointer;font-weight:600;min-height:44px;display:flex;align-items:center;gap:8px}
+summary::before{content:"+";font-weight:800;color:var(--redtext);width:14px;font-size:20px}
+details[open]>summary::before{content:"−"}
+details>div{display:grid;gap:16px;padding:6px 0 10px}
+.check{display:flex;gap:10px;align-items:flex-start;font-weight:600}
+#photos{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}
+#photos figure{margin:0;width:88px;position:relative}
+#photos img{width:88px;height:66px;object-fit:cover;display:block;background:var(--field)}
+#photos input{font-size:13px;padding:4px 6px;min-height:32px;border-width:1px}
+#photos button{position:absolute;top:0;right:0;min-height:32px;width:32px;padding:0;background:#000;color:#fff}
+#known{border-top:3px solid var(--ink);padding-top:12px;margin-top:26px}
+#known h3{font-size:16px;margin-bottom:4px}
+#known li{padding:5px 0}
+ul,ol{margin:0;padding:0;list-style:none}
+
+#stage{background:var(--red);display:flex;flex-direction:column;min-height:0;overflow:hidden}
+#bar{background:var(--bg);display:flex;flex-wrap:wrap;gap:8px;padding:8px 12px;align-items:center;border-left:1px solid var(--line)}
+#bar b{margin-right:auto;font-weight:800;font-stretch:112%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:240px}
+#bar button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+#view{flex:1;min-height:0;position:relative;overflow:hidden}
+#frame{border:0;background:#fff;position:absolute;top:0;left:0;transform-origin:0 0}
+#blank{position:absolute;inset:0;color:#fff;padding:clamp(20px,4vw,56px);display:flex;flex-direction:column;justify-content:space-between;gap:24px;overflow:hidden}
+#blank strong{font-size:clamp(44px,9.5vw,150px);font-weight:850;font-stretch:125%;line-height:.88;letter-spacing:-.035em;overflow-wrap:anywhere;display:block;padding-bottom:.2em;max-height:75%;overflow:hidden}
+#blank p{font-size:18px;max-width:34em;font-weight:500}
+#work{position:absolute;inset:auto 0 0 0;background:#000;color:#fff;padding:14px 18px;display:flex;gap:16px;align-items:center;flex-wrap:wrap}
+#work ol{display:flex;gap:18px;flex-wrap:wrap;margin-right:auto}
+#work li{color:#a8a8a8}
+#work li.now{color:#fff;font-weight:800}
+#work li.done{color:#fff;text-decoration:line-through;text-decoration-color:var(--red);text-decoration-thickness:2px}
+#work button{background:#fff;color:#000}
+#work p{width:100%;color:#d0d0d0;font-size:14px}
+#work i{display:block;width:100%;height:4px;background:#333;overflow:hidden}
+#work i::after{content:"";display:block;height:100%;width:30%;background:var(--red);animation:go 1.6s infinite linear}
+@keyframes go{from{transform:translateX(-100%)}to{transform:translateX(340%)}}
+@media(prefers-reduced-motion:reduce){#work i::after{animation:none;width:100%}}
+
+#after{margin-top:8px;display:grid;gap:26px}
+#after h3{font-size:18px;border-top:3px solid var(--ink);padding-top:12px;margin-bottom:8px}
+#swatches{display:flex;height:56px;margin-bottom:8px}
+#swatches span{flex:1}
+#after li{padding:6px 0;border-bottom:1px solid var(--line)}
+#after li:last-child{border:0}
+#checks li{display:grid;grid-template-columns:60px minmax(0,1fr);gap:8px}
+#checks li b{color:var(--ink)}#checks li.bad b{color:var(--redtext)}
+#ideas button,#asks button{text-align:left;padding:8px 12px;font-weight:500;line-height:1.35}
+#versions button{width:100%;text-align:left;display:flex;justify-content:space-between;gap:10px;align-items:center}
+#versions button[aria-current]{background:var(--ink);color:var(--bg)}
+a{color:var(--redtext)}
+
+.page{height:100%;overflow-y:auto;border-top:1px solid var(--line)}
+.wrap{max-width:1180px;margin:auto;padding:clamp(24px,4vw,52px) 20px 80px}
+.lead{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:20px;align-items:end;margin-bottom:28px}
+.lead h2{font-size:clamp(34px,5vw,52px)}
+.lead p{max-width:60ch;margin-top:10px;color:var(--mute)}
+#skilllist li{border-top:1px solid var(--line);display:grid;grid-template-columns:22px minmax(0,1fr) auto;gap:16px;padding:18px 0;align-items:start}
+#skilllist li:first-child{border-top:3px solid var(--ink)}
+#skilllist h3{font-size:20px}
+#skilllist li.off h3,#skilllist li.off p{color:var(--mute)}
+#sitelist{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(260px,100%),1fr));gap:20px}
+#sitelist li{display:grid;gap:8px}
+#sitelist .open{height:170px;padding:16px;display:flex;align-items:flex-end;text-align:left;font-size:28px;font-weight:850;font-stretch:120%;line-height:.95;overflow:hidden;overflow-wrap:anywhere}
+dialog{border:0;border-top:8px solid var(--red);background:var(--bg);color:var(--ink);width:min(760px,calc(100vw - 24px));max-height:calc(100% - 24px);padding:24px;overflow-y:auto}
+dialog::backdrop{background:#000a}
+dialog h2{font-size:30px}
+dialog .row{margin-top:4px}
+body.focus header,body.focus #panel{display:none}
+body.focus #build{grid-template-columns:minmax(0,1fr)}
+@media(max-width:860px){
+ html,body{height:auto}#build{display:block;height:auto}.page{height:auto;overflow:visible}
+ #panel{overflow:visible}#stage{height:88vh;height:88dvh}
+ .lead{grid-template-columns:minmax(0,1fr)}
+ #skilllist li{grid-template-columns:22px minmax(0,1fr)}#skilllist li>.row{grid-column:2}
+ body.focus #stage{height:100vh;height:100dvh}
+}
+@media(max-width:520px){header{padding:6px 12px}nav a{padding:0 8px;font-size:15px}#bar b{width:100%;max-width:none}}
+</style>
+</head>
+<body>
+<header>
+  <h1>Sitesmith</h1>
+  <nav aria-label="Main"><a href="#build">Build</a><a href="#skills">Skills <span id="count" style="margin-left:6px"></span></a><a href="#sites">My sites</a></nav>
+  <claude-share></claude-share>
+</header>
+<div id="notice" role="alert" hidden><span></span><button type="button" id="noticex">Dismiss</button></div>
+<main>
+<section id="build">
+  <div id="panel">
+    <h2 id="ptitle">Describe the company</h2>
+    <p class="note" id="psub">A few lines is enough. More real detail makes a better site.</p>
+    <form id="brief" autocomplete="off">
+      <label for="f-name">Company name<input id="f-name" required maxlength="80"></label>
+      <label for="f-about">What they do, who for, and where<textarea id="f-about" rows="7" required placeholder="Services, prices, opening hours, area covered, what customers say they like…"></textarea></label>
+      <label for="f-contact">Contact details to show<textarea id="f-contact" rows="2" placeholder="Phone, email, address, social links"></textarea></label>
+      <label for="f-goal">What should a visitor do?<input id="f-goal" placeholder="Call for a quote, book a table, buy…"></label>
+      <details id="more"><summary>Style, photos and contact form</summary><div>
+        <label for="f-style">Look and feel<textarea id="f-style" rows="3" placeholder="Brand colours, mood, sites they admire. Leave empty to let the skills decide."></textarea></label>
+        <div id="photobox"><b>Logo and photos</b><p class="note">Label each one so it lands in the right place.</p>
+          <div class="row" style="margin-top:8px"><span class="file">Add images<input type="file" id="f-photos" accept="image/png,image/jpeg,image/webp" multiple aria-label="Add images"></span></div><div id="photos"></div></div>
+        <label for="f-form">Web3Forms access key <small>(optional)</small><input id="f-form" placeholder="Makes the contact form send email"></label>
+        <p class="note">Without one, the site uses call and email buttons in place of a form.</p>
+      </div></details>
+      <label class="check" id="lookbox" hidden><input type="checkbox" id="f-look"><span>Look the company up online first<br><small>Searches the web using the name and description. Check what it finds.</small></span></label>
+      <div class="row"><button class="go" id="buildbtn">Build the website</button><button type="button" class="bare" id="newbtn" hidden>Start a new site</button></div>
+      <p class="note">Usually takes a few minutes and uses your Claude plan.</p>
+    </form>
+    <div id="after" hidden></div>
+    <div id="known"><h3>Skills it will use</h3><ul id="knownlist"></ul><a href="#skills">Add or change skills</a></div>
+  </div>
+  <div id="stage">
+    <div id="bar" hidden><b id="sitename"></b>
+      <button type="button" id="d-desk" aria-pressed="true">Desktop</button><button type="button" id="d-phone" aria-pressed="false">Phone</button>
+      <button type="button" id="fullbtn">Full view</button><button type="button" id="copybtn">Copy code</button><button type="button" class="go" id="savebtn" hidden>Download</button></div>
+    <div id="view"><div id="blank"><strong id="ghost">Company name</strong><p>The website appears here as it is written.</p></div>
+      <iframe id="frame" title="Website preview" sandbox="allow-scripts" hidden></iframe>
+      <div id="work" role="status" hidden><i></i><ol id="steps"></ol><button type="button" id="stopbtn">Stop</button><p id="workline"></p></div></div>
+  </div>
+</section>
+<section id="skills" class="page" hidden><div class="wrap">
+  <div class="lead"><div><h2>What Sitesmith knows</h2><p>Every skill that is switched on is read in full before each website is designed. Add your own and the next site uses it.</p></div><button type="button" class="go" id="addskill">Add a skill</button></div>
+  <ul id="skilllist"><li><span></span><p>Loading skills…</p></li></ul>
+</div></section>
+<section id="sites" class="page" hidden><div class="wrap">
+  <div class="lead"><div><h2>My sites</h2><p>Sites and their versions save by themselves. Only you can see them.</p></div></div>
+  <ul id="sitelist"></ul><p id="nosites">Nothing built yet. <a href="#build">Describe a company</a> to make the first one.</p>
+</div></section>
+</main>
+<dialog id="dlg" aria-labelledby="dlgt"><h2 id="dlgt">Add a skill</h2>
+  <form id="skillform">
+    <div class="row"><span class="file">Open a skill file<input type="file" id="s-file" accept=".md,.txt,.markdown,.zip,.skill" aria-label="Open a skill file"></span><span class="note">SKILL.md, .txt, .zip or .skill. Or write below.</span></div>
+    <label for="s-name">Name<input id="s-name" maxlength="80" required></label>
+    <label for="s-desc">What it is for<input id="s-desc" maxlength="400"></label>
+    <label for="s-body">Instructions or raw notes<textarea id="s-body" rows="13" required placeholder="Paste a skill, or rough notes: things you learned, a style you like, rules you always want followed."></textarea></label>
+    <p class="note" id="s-msg" role="status"></p>
+    <div class="row"><button class="go">Save skill</button><button type="button" id="s-write">Turn my notes into a skill</button><button type="button" class="bare" id="s-cancel">Cancel</button></div>
+  </form>
+</dialog>
+<script>
+{
+const $=i=>document.getElementById(i);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const FIELDS=['name','about','contact','goal','style','form'];
+let sample=null,db=null,assets=null,downloads=null,uid=null,limits={};
+let skills=[],sites=[],site=null,versions=[],html='',photos=[],ctl=null,device='desk',editing=null,checks=[],unsub=null;
+
+/* ---------- small helpers ---------- */
+const say=t=>{$('notice').hidden=!t;$('notice').firstElementChild.textContent=t||''};
+$('noticex').onclick=()=>say('');
+const errs={not_granted:'Claude was not allowed for this page. Reload the page and choose Allow to build.',sampling_disabled:'Claude is not available on this account.',rate_limited:'Claude usage limit reached for now. Your brief is kept, so try again later.',session_expired:'Sign in to Claude again, then retry.',refused:'Claude declined this request. Change the brief and try again.',prompt_too_large:'That is too much text for one request. Switch off a long skill or shorten the brief.',invalid_json:'The design plan came back garbled. Press the button again.',empty_completion:'Claude returned nothing. Try a shorter request.',upstream_error:'The connection to Claude dropped. Try again.'};
+const fail=e=>{if(e?.code==='cancelled')return;console.error(e);say(errs[e?.code]||e?.say||'Something went wrong. Try again.')};
+const on=()=>skills.filter(s=>s.on);
+const brief=()=>Object.fromEntries(FIELDS.map(f=>[f,$('f-'+f).value.trim()]));
+const fill=b=>{FIELDS.forEach(f=>$('f-'+f).value=b?.[f]||'');ghost()};
+const ghost=()=>$('ghost').textContent=$('f-name').value.trim()||'Company name';
+const keep=()=>{ghost();if(!site)try{localStorage.setItem('draft',JSON.stringify(brief()))}catch{}};
+$('brief').addEventListener('input',keep);
+const newId=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,7);
+const day=t=>new Date(t).toLocaleString([],{month:'short',day:'numeric',hour:'numeric',minute:'2-digit'});
+
+/* two-press delete, since confirm() is blocked here */
+const arm=(b,run)=>{if(b.dataset.armed)return run();b.dataset.armed=1;const t=b.textContent;b.textContent='Press again to delete';b.classList.add('warn');setTimeout(()=>{delete b.dataset.armed;b.textContent=t;b.classList.remove('warn')},3500)};
+
+/* ---------- views ---------- */
+const route=()=>{say('');const v=['skills','sites'].includes(location.hash.slice(1))?location.hash.slice(1):'build';
+  ['build','skills','sites'].forEach(x=>$(x).hidden=x!==v);
+  document.querySelectorAll('nav a').forEach(a=>a.hash==='#'+v?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current'));scrollTo(0,0);fit()};
+addEventListener('hashchange',route);
+
+/* ---------- preview ---------- */
+const withPhotos=h=>photos.reduce((a,p,i)=>a.split(`{{photo${i+1}}}`).join(p.data||''),h);
+const HOOK='<scr'+`ipt>(()=>{const p=m=>parent.postMessage({sitesmith:1,...m},'*');addEventListener('error',e=>p({error:String(e.message)}));
+addEventListener('click',e=>{const a=e.target.closest&&e.target.closest('a[href]');if(!a)return;const h=a.getAttribute('href');e.preventDefault();if(h[0]==='#'){const t=h.length>1&&document.getElementById(decodeURIComponent(h.slice(1)));t?t.scrollIntoView({behavior:'smooth'}):scrollTo({top:0,behavior:'smooth'})}});
+addEventListener('submit',e=>{e.preventDefault();e.stopImmediatePropagation();p({form:1})},true);
+addEventListener('load',()=>setTimeout(()=>p({wide:document.documentElement.scrollWidth-innerWidth}),700))})()</scr`+'ipt>';
+const hooked=h=>{const d=withPhotos(h),m=d.match(/<head[^>]*>/i);return m?d.replace(m[0],()=>m[0]+HOOK):HOOK+d};
+const paint=h=>{$('frame').hidden=false;$('blank').hidden=true;$('frame').srcdoc=hooked(h);fit()};
+const fit=()=>{const v=$('view'),w=v.clientWidth,hh=v.clientHeight,f=$('frame');if(!w)return;
+  const base=device==='desk'?Math.max(w,1280):Math.min(390,w),k=device==='desk'?w/base:1;
+  f.style.cssText=`width:${base}px;height:${hh/k}px;transform:scale(${k});left:${device==='desk'?0:(w-base)/2}px`};
+const ro=new ResizeObserver(fit);ro.observe($('view'));
+const dev=d=>{device=d;$('d-desk').setAttribute('aria-pressed',d==='desk');$('d-phone').setAttribute('aria-pressed',d!=='desk');fit()};
+$('d-desk').onclick=()=>dev('desk');$('d-phone').onclick=()=>dev('phone');
+$('fullbtn').onclick=()=>{const f=document.body.classList.toggle('focus');$('fullbtn').textContent=f?'Exit full view':'Full view';fit()};
+addEventListener('keydown',e=>{if(e.key==='Escape'&&document.body.classList.contains('focus'))$('fullbtn').click()});
+addEventListener('message',e=>{if(e.source===$('frame').contentWindow&&e.data?.sitesmith&&e.data.form)say('The form is wired up. It sends once the site is live, not in this preview.')});
+
+/* ---------- checks: plain code, no guessing ---------- */
+const phoneTest=h=>new Promise(res=>{const f=document.createElement('iframe');f.setAttribute('sandbox','allow-scripts');f.style.cssText='position:fixed;left:-9999px;top:0;width:390px;height:844px;border:0';f.title='Phone check';f.tabIndex=-1;
+  const r={wide:null,errors:[]};const h2=e=>{if(e.source!==f.contentWindow||!e.data?.sitesmith)return;if(e.data.error)r.errors.push(String(e.data.error).slice(0,200));if('wide' in e.data){r.wide=Number(e.data.wide);end()}};
+  const end=()=>{removeEventListener('message',h2);clearTimeout(t);f.remove();res(r)};const t=setTimeout(end,8000);addEventListener('message',h2);f.srcdoc=hooked(h);document.body.append(f)});
+const audit=async h=>{const d=new DOMParser().parseFromString(h,'text/html'),q=s=>[...d.querySelectorAll(s)],out=[];const add=(ok,good,bad)=>out.push({ok,t:ok?good:bad});
+  const title=d.title.trim(),desc=d.querySelector('meta[name=description]')?.content||'';
+  add(title&&title.length<=65,'Search title is a good length',title?`Search title is ${title.length} characters; aim for under 60`:'No page title');
+  add(desc&&desc.length<=170,'Search description is in place',desc?`Search description is ${desc.length} characters; aim for under 160`:'No search description');
+  add(q('h1').length===1,'One main heading',`${q('h1').length} main headings; there should be one`);
+  const dead=q('a[href^="#"]').filter(a=>{const i=a.getAttribute('href').slice(1);return i&&i!=='top'&&!d.getElementById(i)});
+  const empty=q('a').filter(a=>!a.getAttribute('href')||a.getAttribute('href')==='#');
+  add(!dead.length&&!empty.length,'Every link goes somewhere',`Links that go nowhere: ${[...dead,...empty].slice(0,4).map(a=>a.textContent.trim()).join(', ')}`);
+  const noalt=q('img:not([alt])').length;add(!noalt,'Images are described for screen readers',`${noalt} images have no description`);
+  const ph=/lorem ipsum|\[(your|insert|company)[^\]]*\]/i.test(d.body.textContent);add(!ph,'No placeholder text left','Placeholder text is still on the page');
+  if(photos.length){const miss=photos.map((p,i)=>i+1).filter(i=>!h.includes(`{{photo${i}}}`));add(!miss.length,'All your images are used',`Image ${miss.join(', ')} is not used`)}
+  const forms=q('form').length,key=$('f-form').value.trim();if(forms)add(!!key&&h.includes(key),'Contact form is connected to Web3Forms','The form has no Web3Forms key, so it cannot send');
+  const p=await phoneTest(h);
+  add(p.wide!==null&&p.wide<=1,'Fits a phone screen',p.wide===null?'Could not test the phone layout':`Phone layout is ${p.wide}px too wide`);
+  add(!p.errors.length,'No code errors on load','Code error: '+p.errors[0]);
+  return out};
+
+/* ---------- asking Claude ---------- */
+const skillText=()=>on().map(s=>`<skill name="${s.name}">\n${s.body}\n</skill>`).join('\n\n');
+const briefText=b=>`<brief>
+Company: ${b.name}
+About: ${b.about}
+Contact details: ${b.contact||'none given'}
+Main visitor action: ${b.goal||'choose the most sensible one'}
+Style wishes: ${b.style||'none given; decide from the subject and the skills'}
+Images supplied: ${photos.length?photos.map((p,i)=>`{{photo${i+1}}} = ${p.label||'unlabelled image'} (${p.w}x${p.h})`).join('; '):'none'}
+</brief>`;
+const RULES=b=>`Technical rules. These win over any skill if they conflict.
+- One complete HTML file, starting <!DOCTYPE html> and ending </html>. CSS and JavaScript inline. Only Google Fonts may load from outside.
+- No remote images. Draw visuals with inline SVG or CSS. Use supplied images only through their exact token as the whole src, for example src="{{photo1}}", or url("{{photo1}}") in CSS.
+- Whole page: navigation, hero, the sections this business needs, contact, footer. Every nav link targets an id on the page. No links to pages that do not exist, no href="#".
+- ${b.form?`Contact form: method="POST" action="https://api.web3forms.com/submit" with a hidden input named access_key and value "${b.form}", a hidden subject input, and a hidden checkbox honeypot named botcheck. Send with fetch, and show success only when the response JSON has success true; otherwise show the phone or email.`:'Do not include a contact form, since nothing would receive it. Use tel: and mailto: links for the contact details supplied.'}
+- Facts come only from the brief and the verified facts. Never invent reviews, ratings, prices, addresses, phone numbers, years, awards, client names or statistics. Write around what is missing.
+- Works from 360px wide with no sideways scroll. Content is visible without scrolling effects. Wrap any localStorage use in try/catch.
+- Aim for 350 to 750 lines of clean, readable code.`;
+const setSteps=(names,i,line)=>{$('steps').innerHTML=names.map((n,j)=>`<li class="${j<i?'done':j===i?'now':''}">${esc(n)}</li>`).join('');$('workline').textContent=line||''};
+const busy=b=>{$('work').hidden=!b;['buildbtn','newbtn'].forEach(i=>$(i).disabled=b);document.querySelectorAll('#after button,#after textarea,.open').forEach(x=>x.disabled=b)};
+$('stopbtn').onclick=()=>ctl?.abort();
+const cleanHtml=t=>{const a=t.search(/<!doctype html/i);if(a<0)return'';const z=t.toLowerCase().lastIndexOf('</html>');return z>a?t.slice(a,z+7):t.slice(a)};
+
+/* a long page can hit the answer limit; ask for the rest and join it */
+const writePage=async(prompt,onPart,images)=>{let whole='';
+  for(let pass=0;pass<4;pass++){
+    const input=pass?[{role:'user',content:prompt},{role:'assistant',content:whole},{role:'user',content:'The file was cut off. Continue from the exact next character. Do not repeat anything, do not add a code fence or comment. End with </html>.'}]:prompt;
+    const r=await sample(input,{modelTier:'complex',cache:false,signal:ctl.signal,...(images&&!pass?{images}:{}),onText:({text})=>onPart(whole+text)});
+    whole+=pass?r.text.replace(/^```\w*\n/,''):r.text;
+    if(/<\/html>/i.test(whole))return cleanHtml(whole);
+    if(!r.truncated)break}
+  throw{code:'incomplete',say:'The page came back unfinished. Your earlier version is unchanged. Try again.'}};
+const live=()=>{let last=0;return t=>{const h=cleanHtml(t),n=h.split('\n').length;$('workline').textContent=h?`${n} lines written`:'Thinking it through';
+  if(/<body[\s\S]{400}/i.test(h)&&Date.now()-last>3500){last=Date.now();paint(h)}}};
+const blobs=async()=>{if(!limits.images||!photos.length)return;return Promise.all(photos.filter(p=>p.data).slice(0,limits.images.maxCount).map(p=>{const[a,b]=p.data.split(','),s=atob(b);return new Blob([Uint8Array.from(s,c=>c.charCodeAt(0))],{type:a.match(/:(.*?);/)[1]})}))};
+
+$('brief').onsubmit=async e=>{e.preventDefault();if(ctl)return;
+  if(!sample)return say('Claude is not connected in this view. Open this page on claude.ai while signed in.');
+  if(!on().length)return say('Switch on at least one skill first.');
+  const b=brief(),names=['Design plan','Write the site','Test it'],before=html;ctl=new AbortController();say('');busy(true);$('stage').scrollIntoView({block:'start'});
+  const images=await blobs().catch(()=>undefined);
+  try{
+    const look=$('f-look').checked&&!!limits.webSearch;
+    setSteps(names,0,look?'Looking the company up and reading the skills':'Reading the skills');
+    const plan=await sample.json(`You are the design lead of a top web studio, planning a one-page company website. Read the skills in full and apply them.
+
+${skillText()}
+
+${briefText(b)}
+${look?'\nSearch the web for this exact company. Record only facts you are confident are about this company, each with its source URL. If you are unsure it is the same company, record none.\n':''}
+Make one distinctive direction that belongs to this company and no other. Reply with only JSON:
+{"concept":"one plain sentence on the idea","colors":[{"name":"","hex":"#rrggbb"}],"fonts":["Google Font names, 1 or 2"],"hero":"what the first screen shows","sections":[{"title":"","content":"what it says and how it is laid out"}],"seoPhrase":"","skillsUsed":[{"name":"exact skill name","how":"one specific decision it led to here"}],"facts":[{"fact":"","url":"https://"}],"missing":["up to 4 short questions whose answers would most improve the site"]}
+colors: 4 to 6. facts: [] unless you searched.`,{modelTier:'complex',cache:false,signal:ctl.signal,...(look?{webSearch:true}:{}),...(images?{images}:{})});
+    if(!plan||!Array.isArray(plan.sections))throw{code:'invalid_json'};
+    setSteps(names,1,'Thinking it through');
+    const h=await writePage(`You are the design lead and front-end developer of a top web studio. Build the finished website for this client, following the skills and the plan.
+
+${skillText()}
+
+${briefText(b)}
+
+<plan>${JSON.stringify(plan)}</plan>
+
+${RULES(b)}
+
+Reply with only the HTML file.`,live(),images);
+    setSteps(names,2,'Checking links, phone layout and search tags');
+    html=h;paint(html);checks=await audit(html);
+    if(!site)site={id:newId(),made:Date.now()};
+    Object.assign(site,{name:b.name,brief:b,plan});
+    await saveVersion('Built from the brief');
+  }catch(e2){if(before)paint(before);else{$('frame').hidden=true;$('blank').hidden=false}html=before;fail(e2)}
+  ctl=null;busy(false);showSite();$('panel').scrollTop=0};
+
+/* ---------- revisions ---------- */
+const applyEdits=(src,t)=>{const re=/<<<<<<< FIND\n([\s\S]*?)\n=======\n([\s\S]*?)\n?>>>>>>> END/g;let m,n=0,o=src;while(m=re.exec(t)){const i=o.indexOf(m[1]);if(i<0||o.indexOf(m[1],i+1)>=0)return null;o=o.slice(0,i)+m[2]+o.slice(i+m[1].length);n++}return n?o:null};
+const revise=async(ask,label)=>{if(ctl||!html)return;if(!sample)return say('Claude is not connected in this view.');
+  const names=['Make the change','Test it'],before=html,b=site.brief=brief();ctl=new AbortController();say('');busy(true);setSteps(names,0,'Reading the current site');let ok=false;
+  try{const base=`You are the design lead looking after this client's live website. Make the requested change, keep everything else as it is, and follow the skills.
+
+${skillText()}
+
+${briefText(b)}
+
+${RULES(b)}
+
+<request>${ask}</request>
+
+<current_site>
+${html}
+</current_site>
+`;
+    const r=await sample(base+`
+Reply with edits only, each in exactly this form:
+<<<<<<< FIND
+text copied exactly from the file, long enough to occur only once
+=======
+replacement text
+>>>>>>> END
+If the change touches most of the page, reply with the whole new HTML file instead. No commentary.`,{modelTier:'complex',cache:false,signal:ctl.signal,onText:({text})=>{$('workline').textContent=`${text.split('\n').length} lines of changes written`}});
+    let h=!r.truncated&&(/<<<<<<< FIND/.test(r.text)?applyEdits(html,r.text):/<\/html>/i.test(r.text)?cleanHtml(r.text):null);
+    if(!h){setSteps(names,0,'Rewriting the whole page');h=await writePage(base+'\nReply with only the complete updated HTML file.',live())}
+    setSteps(names,1,'Checking links, phone layout and search tags');
+    html=h;paint(html);checks=await audit(html);await saveVersion(label||ask.slice(0,80));ok=true;
+  }catch(e){html=before;paint(html);fail(e)}
+  ctl=null;busy(false);showSite();if(!ok&&$('r-ask'))$('r-ask').value=label?'':ask};
+
+/* ---------- saving ---------- */
+const mine=()=>db&&uid?db.collection('data/users/'+uid):null;
+const vers=id=>db.collection(`data/users/${uid}/lists/v-${id}`);
+const strip=()=>photos.map(({id,label,w,h})=>({id:id||null,label:label||'',w,h}));
+const saveSite=async()=>{if(!mine())return;await mine().doc(site.id).set(JSON.parse(JSON.stringify({name:site.name,brief:site.brief,plan:site.plan,photos:strip(),cur:site.cur||null,made:site.made,at:Date.now()})))};
+const saveVersion=async label=>{const v={id:newId(),label,html,at:Date.now(),photos:strip()};versions=[v,...versions];site.cur=v.id;
+  if(!mine())return say('This site is not saved, because storage is unavailable here. Download it before you leave.');
+  try{await vers(site.id).doc(v.id).set({label,html,at:v.at});await saveSite()}catch(e){console.error(e);say('The site could not be saved. Download it before you leave.')}};
+
+const showSite=()=>{const s=site,bf=$('brief');$('bar').hidden=!html;$('newbtn').hidden=!s;$('buildbtn').textContent=s?'Rebuild from scratch':'Build the website';$('after').hidden=!s||!html;
+  if(!s||!html){$('ptitle').textContent='Describe the company';$('psub').hidden=false;$('brief').hidden=false;$('panel').prepend($('ptitle'),$('psub'),$('brief'));return}
+  $('sitename').textContent=s.name;$('ptitle').textContent='Refine the site';$('psub').hidden=true;
+  const p=s.plan||{},bad=checks.filter(c=>!c.ok),arr=x=>Array.isArray(x)?x:[];
+  $('after').innerHTML=`<div style="margin-top:16px"><form id="r-form" style="margin:0;gap:10px"><label for="r-ask">What should change?<textarea id="r-ask" rows="4" placeholder="Make the header darker, add a section on emergency call-outs, use this photo first…"></textarea></label><div class="row"><button class="go">Make the change</button><button type="button" id="r-polish">Critique and improve it</button></div></form></div>
+  <section><h3>Checks</h3><ul id="checks">${checks.map(c=>`<li class="${c.ok?'':'bad'}"><b>${c.ok?'Pass':'Fix'}</b><span>${esc(c.t)}</span></li>`).join('')}</ul>${bad.length?`<button type="button" id="r-fix" style="margin-top:8px">Fix ${bad.length===1?'this':'these '+bad.length}</button>`:''}</section>
+  ${arr(p.missing).length?`<section><h3>Answer these for a stronger site</h3><div id="asks" class="row">${arr(p.missing).slice(0,4).map(q=>`<button type="button">${esc(q)}</button>`).join('')}</div></section>`:''}
+  <section><h3>Design direction</h3><div id="swatches"></div><p>${esc(p.concept)}</p><p class="note" style="margin-top:6px">${esc(arr(p.fonts).join(' and '))}</p></section>
+  <section><h3>How your skills were used</h3><ul>${arr(p.skillsUsed).map(k=>`<li><b>${esc(k.name)}</b><br>${esc(k.how)}</li>`).join('')}</ul></section>
+  ${arr(p.facts).length?`<section><h3>Found online, please check</h3><ul>${arr(p.facts).map(f=>`<li>${esc(f.fact)}${/^https:\/\//.test(f.url)?` <a href="${esc(f.url)}">Source</a>`:''}</li>`).join('')}</ul></section>`:''}
+  <section><h3>Versions</h3><ul id="versions">${versions.map(v=>`<li><button type="button" data-v="${esc(v.id)}" ${v.id===s.cur?'aria-current="true"':''}><span>${esc(v.label)}</span><small>${esc(day(v.at))}</small></button></li>`).join('')}</ul></section>
+  <details id="briefbox"><summary>Edit the brief and rebuild</summary><div></div></details>`;
+  arr(p.colors).forEach(c=>{if(/^#[0-9a-f]{6}$/i.test(c.hex)){const x=document.createElement('span');x.style.background=c.hex;x.title=`${c.name} ${c.hex}`;$('swatches').append(x)}});
+  $('briefbox').querySelector('div').append(bf);
+  $('r-form').onsubmit=e=>{e.preventDefault();const t=$('r-ask').value.trim();if(t)revise(t)};
+  $('r-polish').onclick=()=>revise('Critique this site as a demanding design lead who has to sign it off. Find the three to five weakest points in the first screen, typography, layout rhythm, copy, phone layout and the call to action, then fix them properly. Do not add new facts.','Critiqued and improved');
+  if($('r-fix'))$('r-fix').onclick=()=>revise('Fix these problems found in testing:\n- '+bad.map(c=>c.t).join('\n- '),'Fixed test problems');
+  document.querySelectorAll('#asks button').forEach(x=>x.onclick=()=>{const t=$('r-ask');t.value+=(t.value?'\n':'')+x.textContent+' ';t.focus()});
+  document.querySelectorAll('[data-v]').forEach(x=>x.onclick=async()=>{const v=versions.find(k=>k.id===x.dataset.v);if(!v||ctl)return;html=v.html;site.cur=v.id;paint(html);checks=await audit(html);showSite();saveSite().catch(()=>say('Could not save which version is current.'))})};
+
+const reset=()=>{site=null;html='';versions=[];photos=[];checks=[];fill({});try{localStorage.removeItem('draft')}catch{}$('frame').hidden=true;$('blank').hidden=false;drawPhotos();showSite();$('f-name').focus()};
+$('newbtn').onclick=reset;
+const openSite=async id=>{if(ctl)return say('Wait for the current build to finish, or stop it.');const s=sites.find(x=>x.id===id);if(!s)return;
+  try{const snap=await vers(id).get();versions=snap.docs.map(d=>({id:d.id,...d.data()})).sort((a,b)=>b.at-a.at);
+    if(!versions.length)return say('That site has no saved version.');
+    site=JSON.parse(JSON.stringify(s));photos=await Promise.all((s.photos||[]).map(async p=>({...p,data:p.id?await fromAsset(p.id).catch(()=>''):''})));
+    if(photos.some(p=>!p.data))say('Some images could not be loaded for this site.');
+    const v=versions.find(k=>k.id===s.cur)||versions[0];site.cur=v.id;html=v.html;fill(s.brief);drawPhotos();const warn=$('notice').hidden?'':$('notice').firstElementChild.textContent;location.hash='build';route();say(warn);paint(html);checks=await audit(html);showSite()}catch(e){fail({say:'That site could not be opened. Try again.'})}};
+const drawSites=()=>{$('nosites').hidden=!!sites.length;$('sitelist').innerHTML=sites.map(s=>`<li><button type="button" class="open" data-o="${esc(s.id)}">${esc(s.name)}</button><div class="row"><span class="note" style="margin-right:auto">Changed ${esc(day(s.at))}</span><button type="button" class="bare" data-d="${esc(s.id)}">Delete</button></div></li>`).join('');
+  sites.forEach(s=>{const c=s.plan?.colors?.find?.(x=>/^#[0-9a-f]{6}$/i.test(x.hex))?.hex||'#e4002b',b=[...$('sitelist').querySelectorAll('.open')].find(x=>x.dataset.o===s.id),n=parseInt(c.slice(1),16);b.style.background=c;b.style.color=((n>>16)*299+(n>>8&255)*587+(n&255)*114)/1000>140?'#000':'#fff'})};
+$('sitelist').onclick=e=>{const o=e.target.closest('[data-o]'),d=e.target.closest('[data-d]');if(o)openSite(o.dataset.o);
+  if(d)arm(d,async()=>{const id=d.dataset.d;try{const s=await vers(id).get();for(const v of s.docs)await vers(id).doc(v.id).delete();await mine().doc(id).delete();if(site?.id===id)reset()}catch{say('Could not delete that site. Try again.')}})};
+
+/* ---------- photos ---------- */
+const toData=(src,max)=>new Promise((res,rej)=>{const i=new Image;i.onload=()=>{const k=Math.min(1,max/Math.max(i.naturalWidth,i.naturalHeight)),c=document.createElement('canvas');c.width=Math.max(1,i.naturalWidth*k|0);c.height=Math.max(1,i.naturalHeight*k|0);c.getContext('2d').drawImage(i,0,0,c.width,c.height);
+  let d=c.toDataURL('image/webp',.84);if(!d.startsWith('data:image/webp'))d=c.toDataURL('image/png').length<9e5?c.toDataURL('image/png'):c.toDataURL('image/jpeg',.84);res({data:d,w:c.width,h:c.height})};i.onerror=rej;i.src=src});
+const fromAsset=async id=>(await toData('/_blob/'+id,1600)).data;
+const drawPhotos=()=>{$('photos').innerHTML=photos.map((p,i)=>`<figure><img src="${p.data||''}" alt=""><button type="button" data-x="${i}" aria-label="Remove image ${i+1}">×</button><input data-l="${i}" value="${esc(p.label)}" aria-label="Label for image ${i+1}" placeholder="Label"></figure>`).join('')};
+$('photos').oninput=e=>{if(e.target.dataset.l)photos[e.target.dataset.l].label=e.target.value};
+$('photos').onclick=e=>{const i=e.target.dataset.x;if(i===undefined)return;if(html&&html.includes('{{photo'))return say('This image belongs to the current site. Ask for it to be removed in “What should change?”.');photos.splice(i,1);drawPhotos()};
+$('f-photos').onchange=async e=>{const fs=[...e.target.files];e.target.value='';for(const f of fs){if(photos.length>=8){say('Eight images is the most one site can use.');break}
+  const u=URL.createObjectURL(f);try{const d=await toData(u,1600),p={...d,label:f.name.replace(/\.\w+$/,'').replace(/[-_]+/g,' ').slice(0,40)};photos.push(p);drawPhotos();
+    if(assets){const[a,b]=d.data.split(',');const s=atob(b);p.id=(await assets.upload(new Blob([Uint8Array.from(s,c=>c.charCodeAt(0))],{type:a.match(/:(.*?);/)[1]}))).id}else say('Images work now but will not be saved with the site.')}
+  catch(x){say(`${f.name} could not be ${photos.some(p=>p.data&&!p.id)?'saved, but works in this session':'read'}.`)}finally{URL.revokeObjectURL(u)}}};
+
+/* ---------- export ---------- */
+$('copybtn').onclick=async()=>{try{await navigator.clipboard.writeText(withPhotos(html));$('copybtn').textContent='Copied';setTimeout(()=>$('copybtn').textContent='Copy code',1800)}catch{say('Copying was blocked. Use Download.')}};
+$('savebtn').onclick=async()=>{try{await downloads.save({filename:'index.html',data:withPhotos(html)});say('Saved. Upload index.html to any web host to put the site live.')}catch(e){if(e.code!=='declined')say('The download did not work here. Use Copy code.')}};
+
+/* ---------- skills ---------- */
+const drawSkills=()=>{$('count').textContent=skills.length?on().length:'';
+  $('knownlist').innerHTML=on().map(s=>`<li>${esc(s.name)}</li>`).join('')||'<li class="note">None switched on yet.</li>';
+  $('skilllist').innerHTML=skills.map(s=>`<li class="${s.on?'':'off'}"><input type="checkbox" id="on-${esc(s.id)}" data-on="${esc(s.id)}" ${s.on?'checked':''} aria-label="Use ${esc(s.name)}"><div><h3>${esc(s.name)}</h3><p>${esc(s.description)}</p><p class="note">${esc(s.source||'Added by you')}</p></div><div class="row"><button type="button" data-e="${esc(s.id)}">Read or edit</button><button type="button" class="bare" data-k="${esc(s.id)}">Delete</button></div></li>`).join('')||'<li><span></span><p>No skills yet. Add one to teach Sitesmith how you like sites built.</p></li>'};
+$('skilllist').onclick=e=>{const t=e.target;if(t.dataset.on){const v=t.checked;db.doc('skills/'+t.dataset.on).update({on:v}).catch(()=>{t.checked=!v;say('Could not change that skill.')})}
+  if(t.dataset.e)openSkill(skills.find(s=>s.id===t.dataset.e));if(t.dataset.k)arm(t,()=>db.doc('skills/'+t.dataset.k).delete().catch(()=>say('Could not delete that skill.')))};
+const openSkill=s=>{editing=s||null;$('dlgt').textContent=s?'Edit skill':'Add a skill';$('s-name').value=s?.name||'';$('s-desc').value=s?.description||'';$('s-body').value=s?.body||'';$('s-msg').textContent='';$('s-write').hidden=!sample;$('dlg').showModal()};
+$('addskill').onclick=()=>openSkill();$('s-cancel').onclick=()=>$('dlg').close();
+const parseSkill=(t,file)=>{const m=t.replace(/\r/g,'').match(/^---\n([\s\S]*?)\n---\n?([\s\S]*)$/),g=k=>{const x=m?.[1].match(new RegExp(`^${k}:[ \\t]*(?:[>|][+-]?[ \\t]*\\n((?:[ \\t]+.*\\n?)+)|(.*))`,'m'));return(x?.[1]||x?.[2]||'').replace(/\s+/g,' ').trim().replace(/^(["'])(.*)\1$/,'$2')};
+  return{name:(g('name')||file.replace(/\.\w+$/,'')).replace(/-/g,' ').replace(/^./,c=>c.toUpperCase()),description:g('description').slice(0,400),body:(m?m[2]:t).trim()}};
+const script=src=>new Promise((r,j)=>{const s=document.createElement('script');s.src=src;s.onload=r;s.onerror=j;document.head.append(s)});
+$('s-file').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;$('s-msg').textContent='Reading…';
+  try{let t,extra='',left=0;if(/\.(zip|skill)$/i.test(f.name)){if(!window.JSZip)await script('https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js');
+      const z=await JSZip.loadAsync(f),fs=Object.values(z.files).filter(x=>!x.dir&&!/__MACOSX/.test(x.name)),main=fs.filter(x=>/(^|\/)skill\.md$/i.test(x.name)).sort((a,b)=>a.name.length-b.name.length)[0];if(!main)throw{say:'No SKILL.md inside that file.'};
+      t=await main.async('string');for(const x of fs){if(x===main)continue;if(!/\.(md|txt)$/i.test(x.name)||/licen[sc]e/i.test(x.name)){left++;continue}const c=await x.async('string');if(extra.length+c.length<60000)extra+=`\n\n## Reference: ${x.name}\n\n${c}`;else left++}}
+    else t=await f.text();
+    const s=parseSkill(t,f.name);$('s-name').value=s.name;$('s-desc').value=s.description;$('s-body').value=s.body+extra;$('s-msg').textContent='Loaded. Read it through, then save.'+(left?` ${left} other files (scripts, images or very long text) were left out.`:'')}
+  catch(x){$('s-msg').textContent=x.say||'That file could not be read.'}};
+$('s-write').onclick=async()=>{const n=$('s-body').value.trim();if(!n)return $('s-msg').textContent='Paste some notes first.';const b=$('s-write');b.disabled=true;$('s-msg').textContent='Writing the skill…';
+  try{const r=await sample.json(`Turn these raw notes into a clear, reusable skill that guides an expert building company websites. Keep every rule and preference in the notes, add no opinions that contradict them, and write direct instructions with short headings. Reply with only JSON: {"name":"2 to 4 words","description":"one sentence on what it is for","body":"markdown"}\n\n<notes>\n${n}\n</notes>`,{cache:false});
+    $('s-name').value=$('s-name').value||String(r.name||'');$('s-desc').value=$('s-desc').value||String(r.description||'');$('s-body').value=String(r.body||n);$('s-msg').textContent='Written. Change anything you like, then save.'}
+  catch(e){$('s-msg').textContent=errs[e.code]||'That did not work. Your notes are unchanged.'}b.disabled=false};
+$('skillform').onsubmit=async e=>{e.preventDefault();const body=$('s-body').value.trim(),others=on().filter(s=>s.id!==editing?.id).reduce((n,s)=>n+s.body.length,0);
+  if(body.length>90000)return $('s-msg').textContent='That is too long for one skill. Split it in two.';
+  if(others+body.length>150000)return $('s-msg').textContent='Your switched-on skills are too long together. Switch one off first.';
+  if(!db)return $('s-msg').textContent='Skills cannot be saved in this view. Open the page signed in to claude.ai.';
+  const d={name:$('s-name').value.trim(),description:$('s-desc').value.trim(),body,on:editing?editing.on:true,order:editing?.order??Date.now(),source:editing?.source||'Added by you',at:Date.now()};
+  try{await db.doc('skills/'+(editing?.id||newId())).set(d);$('dlg').close()}catch{$('s-msg').textContent='Could not save. Only the owner and editors can change skills.'}};
+
+/* ---------- start ---------- */
+try{fill(JSON.parse(localStorage.getItem('draft')||'{}'))}catch{}
+route();showSite();
+const use=n=>window.claude?.use?window.claude.use(n).catch(()=>null):Promise.resolve(null);
+use('sample').then(async s=>{sample=s;if(!s)return;limits=await s.limits().catch(()=>({}));$('lookbox').hidden=!limits.webSearch});
+use('downloads').then(d=>{downloads=d;$('savebtn').hidden=!d});
+use('assets').then(a=>assets=a);
+Promise.all([use('db'),use('user')]).then(async([d,u])=>{db=d;if(!d){$('skilllist').innerHTML='<li><span></span><p>Skills are stored in your Claude account. Open this page signed in to claude.ai to load them.</p></li>';return}
+  const slow=setTimeout(()=>say('Skills are taking a while to load. Check your connection.'),10000);
+  d.collection('skills').onSnapshot(s=>{clearTimeout(slow);skills=s.docs.map(x=>({id:x.id,...x.data()})).sort((a,b)=>a.order-b.order);drawSkills()},()=>{clearTimeout(slow);say('Skills could not be loaded. Reload the page.')});
+  uid=u?await u.id().catch(()=>null):null;
+  if(uid)mine().onSnapshot(s=>{sites=s.docs.map(x=>({id:x.id,...x.data()})).filter(x=>x.brief).sort((a,b)=>b.at-a.at);drawSites()},()=>say('Saved sites could not be loaded. Reload the page.'))});
+}
+</script>
+</body>
+</html>
